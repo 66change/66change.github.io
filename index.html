@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Keep the Change 零錢不用找了</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="有的貴，有的看起來很貴，有的無價。擲骰子環遊世界，蓋滿 63 個護照章。">
+<meta property="og:title" content="Keep the Change｜零錢不用找了">
+<meta property="og:description" content="有的貴，有的看起來很貴，有的無價。Roll the dice. See the world.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://66change.github.io/">
+<meta property="og:image" content="https://66change.github.io/img/share.jpg">
+<meta name="theme-color" content="#FBF4E1">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/art.css">
+</head>
+<body>
+<!-- 插圖共用的斜線與網點 -->
+<svg class="inks" width="0" height="0" aria-hidden="true"><defs>
+  <pattern id="h" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 1.8H3.6" stroke="#24504D" stroke-width="1"/></pattern>
+  <pattern id="i" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 1.8H3.6" stroke="#FFFDF6" stroke-width=".9"/></pattern>
+  <pattern id="d" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r=".8" fill="#24504D"/></pattern>
+</defs></svg>
+
+<header>
+  <a class="logo" href="#board" aria-label="Keep the Change，零錢不用找了"></a>
+  <nav aria-label="主選單">
+    <a href="#board" data-pip="1"><span>棋盤</span></a>
+    <a href="#passport" data-pip="2"><span>護照</span></a>
+    <a href="#home" data-pip="3"><span>你家</span></a>
+  </nav>
+  <button id="sound" type="button" aria-pressed="true" aria-label="音效"></button>
+</header>
+
+<main>
+  <h1 class="sr">Keep the Change 零錢不用找了</h1>
+  <section id="board" aria-label="棋盤">
+    <div id="table">
+      <i class="way top"></i><i class="way right"></i><i class="way bottom"></i><i class="way left"></i>
+      <div id="stage">
+        <div id="intro" class="show">
+          <div class="mark"></div>
+          <p class="zh">零錢不用找了</p>
+          <p class="line"><span class="sen">有的貴，</span><span class="sen">有的看起來很貴，</span><span class="sen">有的無價。</span></p>
+          <p class="en" lang="en"><span class="sen">Roll the dice.</span> <span class="sen">See the world.</span></p>
+        </div>
+        <div id="purse" class="show" hidden>
+          <p class="cap">你的身家</p>
+          <output class="worth"></output>
+          <button class="swap" type="button"></button>
+          <ul class="split"></ul>
+          <p class="mood"></p>
+        </div>
+        <div class="throw">
+          <button id="roll" type="button" aria-label="擲骰子"></button>
+          <p id="say" aria-live="polite"></p>
+        </div>
+      </div>
+      <div id="card" role="dialog" aria-label="到站" hidden></div>
+      <canvas id="fx" aria-hidden="true"></canvas>
+      <div id="token"></div>
+    </div>
+  </section>
+  <section id="passport" aria-label="護照" hidden></section>
+  <section id="home" aria-label="你家" hidden></section>
+</main>
+
+<dialog id="recall" aria-label="這一站"></dialog>
+<noscript><p class="nojs">這個遊戲需要開啟 JavaScript 才能玩。</p></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/deals.js"></script>
+<script src="js/art.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/party.js"></script>
+<script src="js/play.js"></script>
+<script src="js/money.js"></script>
+<script src="js/home.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

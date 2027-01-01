@@ -1,0 +1,64 @@
+/* 錢的規則：買東西、做善事、跟瑞士銀行借、每圈利息、拍賣會 */
+const RATE = .05; /* 每繞一圈加 5% */
+const priceOf = d => Math.round(toTWD(d.price)), tag = ([n, c]) => `${c === 'INR' ? 'Rs ' : SIGN[c].replace('Fr ', 'CHF ')}${n.toLocaleString('en-US')}`;
+const dealAt = id => Object.keys(DEALS).find(k => DEALS[k].at === id && !DEALS[k].first && !DEALS[k].lot && !S.buys.some(b => b.d === k));
+/* 手上變成負的，差額自動記到瑞士銀行 */
+const settle = () => { const h = hand(); if (h < 0) { S.debt += -h; S.flow += -h; } return Math.max(0, -h); };
+const pay = k => { S.buys.push({ d: k, twd: priceOf(DEALS[k]), on: today(), in: 1 }); const lent = settle(); save(); return lent; };
+const repay = () => { const n = Math.min(Math.max(0, hand()), S.debt); S.debt -= n; S.flow -= n; if (S.debt < 1) S.debt = 0; S.bill = 0; save(); return n; };
+const interest = () => { S.bill = S.debt > 0 ? Math.max(1, Math.round(S.debt * RATE)) : 0; S.debt += S.bill; save(); return S.bill; };
+
+/* 價錢那一格：當地的錢、台幣、買完剩多少，不夠就說要借多少 */
+const priceBox = d => {
+  const t = priceOf(d), left = hand() - t;
+  return `<div class="cost"><strong>${tag(d.price)}</strong><span><b>${money(t)}</b>${para(d.note)}</span></div>
+    <p class="left ${left < 0 ? 'owe' : ''}">${left < 0 ? `手上有 ${money(hand())}，<b>差 ${money(-left)}</b>` : `手上有 ${money(hand())}，付完剩 ${money(left)}`}</p>`;
+};
+const buttons = (d, short) => `<div class="acts">${btn(d.kind === 'good' ? (short ? '借錢捐' : '捐出去') : short ? '借錢買' : '買下來', 'yes', d.kind === 'good' ? 'give' : '')}${btn('先不要', 'no', 'quiet')}</div>`;
+const askDeal = async k => {
+  const d = DEALS[k], p = PLACES[d.at]; Sound.play('pop');
+  open(frame(svg(d.art), `${head(d.en, d.name, `${p.zh} <span lang="en">${p.co}</span>`)}<p class="story">${para(d.ask)}</p>${priceBox(d)}${buttons(d, hand() < priceOf(d))}`), 'deal');
+  const ok = await ask() === 'yes', lent = ok ? pay(k) : 0; if (ok) Sound.play(d.kind === 'good' ? 'good' : 'pay'); return [ok, lent];
+};
+const loan = lent => lent ? `瑞士銀行借了你 ${money(lent)}，每繞一圈加 5%。` : '';
+
+/* 故事中間的花費：買不買，結局不一樣 */
+const choose = async k => {
+  const before = wealth(), d = DEALS[k], [ok, lent] = await askDeal(k);
+  return ok ? { before, end: d.yes, gift: d.gift, paid: priceOf(d), line: loan(lent) || d.gift, tick: DONE[d.kind], hide: 1, art: d.art, ...(d.kind === 'good' && { kind: 'good' }) }
+    : { end: d.no, gift: d.skip[0], worth: '看看就好', kind: PLACES[d.at].kind === 'free' ? 'free' : 'fake', tick: DONE.no, ...(d.skip[1] ? { spot: d.skip[1] } : { hide: 1 }) };
+};
+/* 蓋完章以後遇到的花費 */
+const offer = async k => {
+  const d = DEALS[k], [ok, lent] = await askDeal(k), id = d.at;
+  if (ok) { S.tick[id] = DONE[d.kind]; save(); Party.burst(d.kind === 'good' ? 14 : 8, card); }
+  open(frame(svg(d.art), `${head(d.en, d.name)}<p class="story">${para(ok ? d.yes : d.no)}</p>${lent ? `<p class="left owe">${para(loan(lent))}</p>` : ''}${ok ? `<p class="left">${para(d.kind === 'good' ? '你的名牌釘好了，感謝信會寄到你家。' : '已經放進行李箱，到家再打開。')}</p>` : ''}<div class="acts">${btn('繼續走')}</div>`), ok && d.kind === 'good' ? 'won k-good' : 'deal');
+  await ask();
+};
+
+/* 拍賣會：舉手，或是放下號碼牌 */
+const auction = async p => {
+  const lots = Object.keys(DEALS).filter(k => DEALS[k].lot);
+  open(`<div class="txt">${headOf(p)}<p class="story">${para(p.steps[0][0])}</p><div class="towers lots">${lots.map(k => { const d = DEALS[k]; return `<button type="button" data-a="${k}">${svg(d.art)}<span><b>${d.name}</b><i lang="en">${d.en}</i><span>${d.tag}</span><strong>等它出場</strong></span></button>`; }).join('')}</div><div class="acts">${btn('我負責拍手就好', 'clap', 'quiet')}</div></div>`, 'wide');
+  const k = await ask(); if (k === 'clap') return { tick: DONE.no, spot: 'shelf' };
+  const d = DEALS[k], t = priceOf(d), before = wealth();
+  for (const [i, b] of d.bids.entries()) {
+    const last = i === d.bids.length - 1;
+    open(frame(svg(d.art), `${head(d.en, d.name)}<p class="sum">${b.replace(/ (萬|億)$/, '<small>$1</small>')}</p><p class="story">${para(`美元。拍賣官看著你。${last ? '他的槌子已經舉起來了。' : '後面又有人舉手了。'}`)}</p><p class="left ${hand() < t ? 'owe' : ''}">${para(hand() < t ? `手上有 ${money(hand())}，不夠的可以跟瑞士銀行借。` : `手上有 ${money(hand())}，付得起。`)}</p><div class="acts">${btn('舉手', 'yes')}${btn('放下牌子', 'no', 'quiet')}</div>`), 'deal');
+    if (await ask() === 'no') return { end: '你把手放下來，假裝剛剛只是在抓頭。得標的人對你點點頭，說謝謝。', tick: DONE.no, spot: 'shelf' };
+    Sound.play('gavel');
+  }
+  const lent = pay(k); Party.cannon(70);
+  return { before, end: d.yes, gift: d.gift, paid: t, worth: '', line: `${d.note}，${tag(d.price)}。${loan(lent)}`, tick: DONE.own, hide: 1, art: d.art };
+};
+
+/* 到家：打開行李，或是直接再出門 */
+const homecoming = async () => {
+  const due = interest(), hi = draw('home', HOME); Sound.play('home');
+  for (;;) {
+    const n = luggage().length;
+    open(frame(svg('home'), `${head('Home', '到家')}<p class="story">${para(hi)}</p><p class="story">${para(n ? `行李箱裡有 ${n} 樣東西，還沒打開。` : '行李箱空空的，東西都收好了。')}</p>${S.debt ? `<p class="left owe">${para(`瑞士銀行寄來帳單。利息 ${money(due)}，一共欠 ${money(S.debt)}。`)}</p>` : ''}<div class="acts">${btn(n ? '打開行李' : '進家門', 'in')}${btn('再出門', 'out', 'quiet')}</div>`));
+    if (await ask() === 'out') break; location.hash = '#home';
+  }
+  newLap(); close(); say('整盤換新景點，出發。'); await wait(700);
+};

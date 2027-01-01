@@ -1,0 +1,5 @@
+/* 插圖：青磁、玉子、珊瑚，加上墨線 */
+.art { display: block; overflow: visible; }
+.art * { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.art .w { fill: var(--white) } .art .t { fill: var(--sea) } .art.gold .t { fill: var(--butter) } .art .n, .art .n * { fill: var(--ink) } .art .r, .art .r * { fill: var(--coral) }
+.art .l, .art .l * { fill: none } .art .f { stroke-width: 1.3 } .art .b { stroke-width: 4 } .art .x { stroke: none }
