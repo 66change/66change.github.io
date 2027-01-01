@@ -25,7 +25,7 @@ const room = () => {
   const all = things().filter(t => !t.o.in), zone = k => all.filter(t => t.spot === k), loo = zone('floor');
   return `<div class="room ${all.length > 24 ? 'many' : ''}">${['wall', 'key', 'shelf', 'fridge'].map(k => { const a = zone(k); return `<section class="z-${k}">${label(k, a.length)}<div class="hold">${a.map(piece).join('') || `<p class="nil">${ROOMS[k][2]}</p>`}</div>${k === 'shelf' ? loo.map(t => `<button class="stand" type="button" data-k="${t.key}" aria-label="${t.name}">${svg(t.art)}</button>`).join('') : ''}</section>`; }).join('')}<div class="floor"></div></div>`;
 };
-const iou = () => S.debt > 0 ? `<div class="iou"><em>欠</em><p><b>${money(S.debt, S.cur)}</b><span>${para(`瑞士銀行借的，每繞一圈加 5%${S.bill ? `，這次加了 ${money(S.bill, S.cur)}` : ''}。`)}</span></p>${hand() > 0 ? '<button class="btn mini" type="button" data-do="repay">還錢</button>' : `<span class="tip">${para('手上沒有錢。點一樣置產，可以賣掉。')}</span>`}</div>` : '';
+const iou = () => S.debt > 0 ? `<div class="iou"><em>欠</em><p><b>${money(S.debt, S.cur)}</b>${hand() > 0 ? '<button class="btn mini" type="button" data-do="repay">還錢</button>' : ''}<span>${para(`瑞士銀行借的，每繞一圈加 5%${S.bill ? `，這次加了 ${money(S.bill, S.cur)}` : ''}。`)}</span></p>${hand() > 0 ? '' : `<span class="tip">${para('手上沒有錢。點一樣置產，可以賣掉。')}</span>`}</div>` : '';
 const caseBar = (text = '') => {
   const n = luggage().length, out = trip();
   return `<div class="case ${n ? 'full' : ''} ${n || out ? 'stick' : ''}"><button class="grip" type="button" data-do="next" ${n ? '' : 'disabled'} aria-label="${n ? `打開行李，還有 ${n} 樣` : '行李箱空了'}">${svg('token')}${n ? `<i>${n}</i>` : ''}</button>
@@ -38,7 +38,7 @@ const trip = () => !card.hidden && $('[data-a=out]', card);
 const PUT = { wall: '掛到牆上。', shelf: '放進櫃子。', fridge: '貼在冰箱上。', key: '掛在門口。', floor: '放在客廳正中間。' };
 const house = text => {
   pocket(); const box = $('#home'), c = S.cur, kinds = [['rich', '貴的'], ['fake', '看起來很貴的'], ['free', '無價的']].map(([k, t]) => `<li class="k-${k}"><b>${t}</b><span>${S.loot.filter(l => l.kind === k).length}</span></li>`).join('') + `<li class="k-good"><b>做善事</b><span>${S.buys.filter(b => DEALS[b.d].kind === 'good').length}</span></li>`;
-  box.innerHTML = `<div class="page"><div class="total"><div><p class="cap">你的身家，含出門時帶的 100 元</p><output class="worth"></output></div><div class="side"><button class="swap" type="button">${swapFace()}</button><ul class="split">${split()}</ul></div></div>
+  box.innerHTML = `<div class="page"><div class="total"><div><p class="cap">你的身家，含出門時帶的 100 元</p><output class="worth"></output></div><div class="side"><button class="swap" type="button">${swapFace()}</button><ul class="split">${split(true)}</ul></div></div>
     ${iou()}${room()}${caseBar(text)}<ul class="kinds">${kinds}</ul>
     <div class="foot"><p>${para(`匯率取自 ${RATE_DAY}。大樓以造價計算。插圖、音效和程式都是自己做的。`)}</p><p class="by"><span>設計與製作：<b>PRÆG</b></span><span class="imprint" lang="en">${IMPRINT}</span></p></div></div>`;
   const el = $('.worth', box); el.textContent = money(wealth(), c); el.classList.toggle('owe', wealth() < 0); fit(el, innerWidth > 700 ? 84 : 60); snug(box);
@@ -48,12 +48,12 @@ const house = text => {
 const unpack = async (quick = false) => {
   const t = luggage()[0]; if (!t) return false; delete t.o.in; save();
   const y = scrollY; house(`${t.name}，${PUT[t.spot]}`); scrollTo(0, y);
-  const el = $(`#home [data-k="${t.key}"]`), from = $('#home .grip').getBoundingClientRect(); Sound.play(t.kind === 'good' ? 'free' : 'pop');
+  const el = $(`#home [data-k="${t.key}"]`); Sound.play(t.kind === 'good' ? 'free' : 'pop');
   if (el && !CALM.matches) {
     const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 110) { el.scrollIntoView({ block: 'center' }); }
     const q = el.getBoundingClientRect(), g = $('#home .grip').getBoundingClientRect(), dx = g.left + g.width / 2 - q.left - q.width / 2, dy = g.top - q.top - q.height / 2;
-    await el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.5) rotate(-20deg)`, zIndex: 9 }, { transform: `translate(${dx * .45}px, ${dy * .5 - 60}px) scale(1.5) rotate(8deg)`, offset: .55, zIndex: 9 }, { transform: 'none', zIndex: 9 }], { duration: quick ? 300 : 620, easing: 'ease-in-out' }).finished.catch(() => {});
-  } else void from;
+    await ended(el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.5) rotate(-20deg)`, zIndex: 9 }, { transform: `translate(${dx * .45}px, ${dy * .5 - 60}px) scale(1.5) rotate(8deg)`, offset: .55, zIndex: 9 }, { transform: 'none', zIndex: 9 }], { duration: quick ? 300 : 620, easing: 'ease-in-out' }), quick ? 300 : 620);
+  } else if (el) { el.scrollIntoView({ block: 'nearest' }); await wait(quick ? 160 : 320); }
   Sound.play('tap'); return true;
 };
 let moving = false;

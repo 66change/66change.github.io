@@ -14,7 +14,7 @@ const passport = () => {
 };
 $('#passport').addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id, p = PLACES[id], got = lootOf(id), d = $('#recall'), art = got ? towerOf(got) : id, d2 = S.buys.filter(x => DEALS[x.d].at === id).map(x => DEALS[x.d]); Sound.play('tap');
-  d.innerHTML = `<div><div class="pic">${svg(art)}</div><div class="tx">${headOf(p)}${got ? `<p class="story">${para(got.gift)}</p>` : ''}${d2.filter(x => !got || x.gift !== got.gift).map(x => `<p class="left">${para(`${x.kind === 'good' ? '捐了' : '買了'}${x.name}，${tag(x.price)}。`)}</p>`).join('')}<p class="fact"><b>冷知識</b>${para(p.fact || TOWERS[art].fact)}</p><div class="acts"><button class="btn" type="button" data-x>收好</button></div></div></div>`; d.showModal(); snug(d);
+  d.innerHTML = `<div><div class="pic">${svg(art)}</div><div class="tx">${headOf(p)}${got ? `<p class="story">${para(got.gift)}</p>` : ''}${d2.filter(x => !got || x.gift !== got.gift).map(x => `<p class="left">${para(`${x.kind === 'good' ? '捐了' : '買了'}${x.name}，${tag(x.price)}。`)}</p>`).join('')}${whereIs(p)}<p class="fact"><b>冷知識</b>${para(p.fact || TOWERS[art].fact)}</p><div class="acts"><button class="btn" type="button" data-x>收好</button></div></div></div>`; d.showModal(); snug(d);
 });
 $('#recall').addEventListener('click', e => { if (e.target.closest('[data-x]') || e.target === e.currentTarget) { Sound.play('tap'); e.currentTarget.close(); } });
 
@@ -33,3 +33,5 @@ addEventListener('hashchange', route);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#board').hidden) { seat(); if (started) showWorth(); if (!card.hidden) snug(card); } }, 120); });
 route();
 document.fonts && document.fonts.ready.then(() => { if (!$('#board').hidden) { seat(); if (started) showWorth(); } });
+/* iPhone 要有人聽觸控，按鈕按下去才會有「壓下去」的樣子 */
+addEventListener('touchstart', () => {}, { passive: true });

@@ -50,19 +50,20 @@ const deal = () => {
 };
 const paint = (i, flip) => {
   const id = S.board[i], c = cells[i], p = PLACES[id], [en, spot, zh] = p ? [p.en, p.spot, p.zh] : SPECIAL[id];
-  const draw = () => { c.className = 'cell' + (p ? '' : id === 'lotto' ? ' win' : ' sp') + (p && stamped(id) ? ' been' : '') + (zh.length > 4 ? ' long' : zh.length > 3 ? ' four' : '') + (i === S.pos ? ' here' : ''); c.innerHTML = `<div class="face">${svg(id)}<div class="nm"><b lang="en">${en}</b><span>${spot}</span><small>${zh}</small></div></div>${p && stamped(id) ? `<i class="tick">${S.tick[id] || KIND[p.kind].tick[0]}</i>` : ''}`; const b = $('.nm', c); b.style.setProperty('--word', Math.max(...en.split(' ').map(w => w.length))); b.style.setProperty('--all', en.length); };
-  if (flip && !CALM.matches) setTimeout(() => c.animate([{ transform: 'none' }, { transform: 'scaleY(0)' }], { duration: 120 }).finished.then(() => { draw(); c.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 150 }); }).catch(draw), i * 22); else draw();
+  const draw = () => { c.className = 'cell' + (p ? '' : id === 'lotto' ? ' win' : ' sp') + (p && stamped(id) ? ' been' : '') + (zh.length > 5 ? ' long' : zh.length > 4 ? ' five' : zh.length > 3 ? ' four' : '') + (i === S.pos ? ' here' : ''); c.innerHTML = `<div class="face">${svg(id)}<div class="nm"><b lang="en">${en}</b><span>${spot}</span><small>${zh}</small></div></div>${p && stamped(id) ? `<i class="tick">${S.tick[id] || KIND[p.kind].tick[0]}</i>` : ''}`; const b = $('.nm', c); b.style.setProperty('--word', Math.max(...en.split(' ').map(w => w.length))); b.style.setProperty('--all', en.length); };
+  if (!flip) draw(); else if (CALM.matches) setTimeout(draw, i * 22); else setTimeout(() => ended(c.animate([{ transform: 'none' }, { transform: 'scaleY(0)' }], { duration: 120 }), 120).then(() => { draw(); c.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 150 }); }), i * 22);
 };
 const here = () => cells.forEach((c, i) => c.classList.toggle('here', i === S.pos));
 /* 皮箱站在格子靠中間的那一側，不擋住字 */
 const spotXY = i => {
-  const c = cells[i], w = token.offsetWidth, r = $('.way.top').offsetHeight, x = c.offsetLeft, y = c.offsetTop, W = c.offsetWidth, H = c.offsetHeight, top = y < r + 4, left = x < r + 4, right = x + W > table.clientWidth - r - 4, low = y + H > table.clientHeight - r - 4, bite = w * (left || right ? .22 : .14);
+  const c = cells[i], w = token.offsetWidth, r = $('.way.top').offsetHeight, x = c.offsetLeft, y = c.offsetTop, W = c.offsetWidth, H = c.offsetHeight, top = y < r + 4, left = x < r + 4, right = x + W > table.clientWidth - r - 4, low = y + H > table.clientHeight - r - 4, edge = (left || right) && (top || low), bite = edge && W < 150 ? 4 : w * (left || right ? .22 : .14);
   return [left && !(top || low) ? x + W - bite : right && !(top || low) ? x - w + bite : left ? x + W - bite : right ? x - w + bite : x + W * .22 - w / 2, top ? y + H - bite : low ? y - w + bite : y + (H - w) / 2];
 };
 const seat = () => { const [x, y] = spotXY(S.pos); token.style.transform = `translate(${x}px, ${y}px)`; };
 const leap = async (to, high = 34, ms = 260) => {
   const [a, b] = spotXY(S.pos), [x, y] = spotXY(to); S.pos = to; token.style.transform = `translate(${x}px, ${y}px)`;
-  if (!CALM.matches) try { await token.animate([{ transform: `translate(${a}px, ${b}px)` }, { transform: `translate(${(a + x) / 2}px, ${(b + y) / 2 - high}px) rotate(9deg) scale(1.12)`, offset: .5 }, { transform: `translate(${x}px, ${y}px)` }], { duration: ms, easing: 'ease-in-out' }).finished; } catch (e) { /* 視窗切走 */ }
+  const mid = CALM.matches ? `translate(${(a + x) / 2}px, ${(b + y) / 2}px)` : `translate(${(a + x) / 2}px, ${(b + y) / 2 - high}px) rotate(9deg) scale(1.12)`;
+  await ended(token.animate([{ transform: `translate(${a}px, ${b}px)` }, { transform: mid, offset: .5 }, { transform: `translate(${x}px, ${y}px)` }], { duration: ms, easing: 'ease-in-out' }), ms);
   here();
 };
 const say = t => { $('#say').innerHTML = lines(t); };
@@ -74,7 +75,8 @@ const showWorth = (from = null, fresh = false) => {
 const SWAP = '<i><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path d="M9 13h13l-4-4M23 19H10l4 4"/></svg></i>';
 const swapFace = () => { const [a, b] = WHERE[S.cur].split('，'); return `${SWAP}<span><b>${a}</b><em>${b}</em></span>`; };
 /* 身家拆開來看 */
-const split = () => [['hand', '手上', hand()], ['own', '置產', owned()], ['good', '善事', given()], ['owe', '欠', S.debt]].filter(([k, , v]) => k === 'hand' || v > 0).map(([k, t, v]) => `<li class="${k}"><span>${t}</span><b>${brief(v, S.cur).replace(/ (萬|億)$/, '<small>$1</small>')}</b></li>`).join('');
+/* 欠的錢和「還錢」是同一顆；手上沒錢的時候只顯示欠多少。你家那一頁，欠的錢另外有一條 */
+const split = (home = false) => [['hand', '手上', hand()], ['own', '置產', owned()], ['good', '善事', given()], ['owe', '欠', S.debt]].filter(([k, , v]) => k === 'hand' || (v > 0 && !(home && k === 'owe'))).map(([k, t, v]) => `<li class="${k}"><span>${t}</span><b>${brief(v, S.cur).replace(/ (萬|億)$/, '<small>$1</small>')}</b>${k === 'owe' && hand() > 0 ? '<button type="button" data-do="repay">還錢</button>' : ''}</li>`).join('');
 /* 隨機換一種錢 */
 const swap = () => { const o = Object.keys(SIGN).filter(c => c !== S.cur); S.cur = pick(o); save(); Sound.play('rich'); };
 
@@ -106,31 +108,31 @@ const face = n => { $('#roll .cap3').innerHTML = keyDie(n); };
 const roll = async () => {
   if (busy) return; busy = true; const b = $('#roll'), cap = $('#roll .cap3'); b.disabled = true; if (!started) begin();
   const n = 1 + Math.floor(Math.random() * 6); Sound.play('dice'); say('');
-  if (!CALM.matches) {
-    cap.animate([{ transform: 'none' }, { transform: 'translate(-22px,-70px) rotate(-140deg)' }, { transform: 'translate(16px,0) rotate(-250deg)' }, { transform: 'translate(6px,-26px) rotate(-320deg)' }, { transform: 'rotate(-360deg)' }], { duration: 760, easing: 'ease-out' });
-    for (let i = 0; i < 9; i++) { face(1 + Math.floor(Math.random() * 6)); await wait(75); }
-  }
+  cap.animate(CALM.matches ? [{ transform: 'none' }, { transform: 'translateY(-9px)' }, { transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translate(-22px,-70px) rotate(-140deg)' }, { transform: 'translate(16px,0) rotate(-250deg)' }, { transform: 'translate(6px,-26px) rotate(-320deg)' }, { transform: 'rotate(-360deg)' }], { duration: 760, easing: 'ease-out' });
+  for (let i = 0; i < 9; i++) { face(1 + Math.floor(Math.random() * 6)); await wait(75); }
   face(n); mark(n); say(`走 ${n} 步`); b.setAttribute('aria-label', `擲出 ${n}`); await wait(700); table.classList.add('moving');
-  await walk(n); table.classList.remove('moving'); await wait(180); await land();
+  try { await walk(n); table.classList.remove('moving'); await wait(180); await land(); } catch (e) { console.error(e); close(); table.classList.remove('moving'); cells.forEach((_, i) => unmark(i)); }
   save(); b.disabled = false; b.setAttribute('aria-label', '擲骰子'); busy = false; say(`蓋了 ${stampCount()} 個章`); if (!$('#board').hidden) b.focus({ preventScroll: true });
 };
 
 /* ── 卡片 ── */
 const focusCard = () => { const b = $('button', card); if (b) b.focus({ preventScroll: true }); };
-const open = (html, cls = '') => { card.className = cls; card.innerHTML = html; card.hidden = false; card.scrollTop = 0; stage.inert = true; table.classList.add('cover'); snug(card); if (table.offsetHeight > innerHeight) table.scrollIntoView({ block: 'start' }); focusCard(); };
-const close = () => { card.hidden = true; card.innerHTML = ''; stage.inert = false; table.classList.remove('cover'); };
+const open = (html, cls = '') => { card.className = cls; card.innerHTML = html; card.hidden = false; card.scrollTop = 0; table.classList.add('cover'); snug(card); if (table.offsetHeight > innerHeight) table.scrollIntoView({ block: 'start' }); focusCard(); };
+const close = () => { card.hidden = true; card.innerHTML = ''; table.classList.remove('cover'); };
 const ask = () => new Promise(done => { const f = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { card.removeEventListener('click', f); Sound.play('tap'); done(b.dataset.a); } }; card.addEventListener('click', f); });
 const btn = (t, a = '1', cls = '') => `<button class="btn ${cls}" type="button" data-a="${a}">${t}</button>`;
 const head = (en, zh, co = '', at = '', slip = '', tale = '') => `<div class="head">${slip}<h2 lang="en">${en}</h2><p class="sub"><b>${zh}</b>${co ? `<span>${co}</span>` : ''}</p>${at ? `<small>${at}</small>` : ''}${tale ? `<p class="story">${para(tale)}</p>` : ''}</div>`;
 const headOf = (p, at = true, slip = '', tale = '') => head(p.en, p.spot, `${p.zh} <span lang="en">${p.co}</span>`, at ? p.at : '', slip, tale);
+/* 這個地方在哪裡：只有位置真的特別的站才有 geo */
+const whereIs = p => p.geo ? `<div class="geo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C8 16.5 5 13 5 9a7 7 0 0 1 14 0c0 4-3 7.5-7 13z"/><circle cx="12" cy="9" r="2.6"/></svg><p><b>在哪裡</b>${para(p.geo)}</p></div>` : '';
 const frame = (pic, txt) => `<div class="pic">${pic}</div><div class="txt">${txt}</div>`;
 const COLOR = { free: 'k-free', rich: 'k-rich', fake: 'k-fake', good: 'k-good' };
 
 /* 蓋章：印章從上面下來，壓一下，抬走 */
 const press = async (slip, id, art) => {
   const put = () => { slip.classList.add('done'); slip.innerHTML = stamp(id, S.stamps[id], art); };
-  if (CALM.matches) { put(); Sound.play('stamp'); return; }
-  const t = document.createElement('div'); t.className = 'tool'; t.innerHTML = svg('tool'); slip.append(t); const go = (k, ms, e) => t.animate(k, { duration: ms, easing: e, fill: 'forwards' }).finished.catch(() => {});
+  if (CALM.matches) { await wait(260); put(); Sound.play('stamp'); await wait(260); return; }
+  const t = document.createElement('div'); t.className = 'tool'; t.innerHTML = svg('tool'); slip.append(t); const go = (k, ms, e) => ended(t.animate(k, { duration: ms, easing: e, fill: 'forwards' }), ms);
   await go([{ transform: 'translateY(-170%) rotate(-10deg)', opacity: 0 }, { transform: 'translateY(-62%)', opacity: 1 }], 260, 'ease-out'); await go([{ transform: 'translateY(-62%)' }, { transform: 'translateY(0)' }], 95, 'ease-in');
   put(); slip.append(t); Sound.play('stamp'); card.animate([{ transform: 'none' }, { transform: 'translateY(5px)' }, { transform: 'none' }], { duration: 130 }); await wait(170); await go([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-170%) rotate(8deg)', opacity: 0 }], 260, 'ease-in'); t.remove();
 };
@@ -164,9 +166,9 @@ const visit = async id => {
     const n = 7 + Math.floor(Math.random() * 7), spots = shuffle(Array.from({ length: 16 }, (_, i) => i)).slice(0, n).sort((a, b) => a - b).map(i => [(i % 4) * 24 + 1 + Math.random() * 2, Math.floor(i / 4) * 24 + 2 + Math.random() * 3, Math.random() < .5]);
     const ice = `<div class="ice">${spots.map(() => svg('aq')).join('')}</div>`, place = () => $$('.ice svg', card).forEach((s, i) => { s.style.left = spots[i][0] + '%'; s.style.top = spots[i][1] + '%'; if (spots[i][2]) s.style.transform = 'rotate(-7deg)'; });
     const near = shuffle([-2, -1, 1, 2]).slice(0, 2).map(d => n + d), opts = [n, ...near].sort((a, b) => a - b);
-    open(frame(ice, `${headOf(p)}<p class="story">${para(p.steps[0][0])}</p><div class="tiles">${opts.map(o => `<button class="tile" type="button" data-a="${o}" aria-label="${o} 隻">${o}</button>`).join('')}</div>`)); place();
+    open(frame(ice, `${headOf(p)}${whereIs(p)}<p class="story">${para(p.steps[0][0])}</p><div class="tiles">${opts.map(o => `<button class="tile" type="button" data-a="${o}" aria-label="${o} 隻">${o}</button>`).join('')}</div>`)); place();
     const ok = +await ask() === n; r = { ...r, pic: ice, place, end: ok ? `${n} 隻，全對。同事說上一位數了三個星期。` : `是 ${n} 隻。沒關係，牠們剛剛又走動了。`, gift: `企鵝 ${n} 隻，不能帶走` };
-  } else if (p.play !== 'auction') for (const [t, b] of p.steps) { open(frame(svg(id), `${headOf(p)}<p class="story">${para(t)}</p><div class="acts">${btn(b)}</div>`)); await ask(); }
+  } else if (p.play !== 'auction') for (const [i, [t, b]] of p.steps.entries()) { open(frame(svg(id), `${headOf(p)}${i ? '' : whereIs(p)}<p class="story">${para(t)}</p><div class="acts">${btn(b)}</div>`)); await ask(); }
   if (p.play === 'auction') r = { ...r, ...await auction(p) };
   const d = Object.keys(DEALS).find(k => DEALS[k].at === id && DEALS[k].first); if (d) r = { ...r, ...await choose(d) };
   if (id === 'zw') r.line = `一百兆辛巴威元，${tea(toTWD(p.cash))}`;
@@ -202,9 +204,9 @@ const lottery = async () => {
     const count = $('.sum', card), bar = $('.bar i', card), quip = $('.quip', card), pile = $('.pile button', card), auto = $('.btn', card), cap = Math.min(128, card.clientHeight * .2, $('.txt', card).clientWidth * .82 / (all.length * .37)); let k = 0, said = -1, beat = 0, over = false; count.style.fontSize = cap + 'px';
     const fly = () => { if (CALM.matches) return; const f = $('svg', pile).cloneNode(true); f.classList.add('under'); pile.parentElement.append(f); const a = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 60); f.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${a}%, ${-60 - Math.random() * 70}%) rotate(${a / 3}deg) scale(.7)`, opacity: 0 }], { duration: 360, easing: 'ease-in' }).finished.catch(() => {}).then(() => f.remove()); };
     const set = v => { if (over) return; k = Math.min(n, v); const u = k / n; count.textContent = (Math.floor(k) * bill).toLocaleString('en-US'); bar.style.scale = `${u} 1`; const s = Math.min(h.say.length - 1, Math.floor(u * h.say.length)); if (s !== said) { said = s; quip.innerHTML = lines(h.say[s]); }
-      if (k >= n) { over = true; pile.disabled = auto.disabled = true; Sound.play('jackpot'); Party.cannon(Math.min(160, Math.round(6 + n * .6))); Party.rain(Math.min(150, Math.round(n * .5))); quip.innerHTML = lines('數完了。請簽名。'); setTimeout(done, CALM.matches ? 50 : 2100); } };
+      if (k >= n) { over = true; pile.disabled = auto.disabled = true; Sound.play('jackpot'); Party.cannon(Math.min(160, Math.round(6 + n * .6))); Party.rain(Math.min(150, Math.round(n * .5))); quip.innerHTML = lines('數完了。請簽名。'); setTimeout(done, 2100); } };
     pile.onclick = () => { set(Math.floor(k) + Math.max(1, Math.round(n / 45))); Sound.play('flick', k / n); fly(); Party.burst(Math.min(8, 2 + Math.round(n / 80)), pile); };
-    auto.onclick = e => { e.stopPropagation(); auto.disabled = true; const from = k / n, t0 = performance.now(), span = CALM.matches ? 60 : h.ms * (1 - from) + 500; const run = t => { if (over) return; const u = Math.min(1, Math.max(0, (t - t0) / span)), v = from + (1 - from) * (u ** 1.75); set(Math.max(k, v * n)); if (t - beat > 150 - 100 * v) { beat = t; Sound.play('flick', v); fly(); if (n > 40) { Party.rain(1 + Math.round(v * 3)); if (v > .25) Party.burst(1 + Math.round(v * 3), pile); } } if (!over) requestAnimationFrame(run); }; requestAnimationFrame(run); };
+    auto.onclick = e => { e.stopPropagation(); auto.disabled = true; const from = k / n, t0 = performance.now(), span = h.ms * (1 - from) + 500; const run = t => { if (over) return; const u = Math.min(1, Math.max(0, (t - t0) / span)), v = from + (1 - from) * (u ** 1.75); set(Math.max(k, v * n)); if (t - beat > 150 - 100 * v) { beat = t; Sound.play('flick', v); fly(); if (n > 40) { Party.rain(1 + Math.round(v * 3)); if (v > .25) Party.burst(1 + Math.round(v * 3), pile); } } if (!over) requestAnimationFrame(run); }; requestAnimationFrame(run); };
     pile.focus({ preventScroll: true });
   });
   await reveal(id, { kind: 'fake', end: h.end || p.luck, gift: `${all} ${CUR[cur]}`, cash: [sum, cur], line: `${all} ${CUR[cur]}，${tea(toTWD([sum, cur]))}`, fact: p.fact });
@@ -254,5 +256,5 @@ const finale = async () => {
   }
   $('#intro .mark').innerHTML = LOGO; token.innerHTML = svg('token');
   $('#roll').innerHTML = `<svg class="rays" viewBox="0 0 142 142" aria-hidden="true">${[[26, 12, 20, 4], [71, 9, 71, 0], [116, 12, 122, 4], [130, 26, 138, 20], [133, 71, 142, 71], [130, 116, 138, 122], [12, 26, 4, 20], [9, 71, 0, 71], [12, 116, 4, 122]].map(([a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}"/>`).join('')}</svg><span class="cap3"></span>`; face(5);
-  $('#roll').onclick = roll; $('#purse .swap').onclick = () => { swap(); showWorth(null, true); }; say(stampCount() ? `按骰子，繼續走` : '按骰子，出發');
+  $('#roll').onclick = roll; $('#purse .split').onclick = e => { if (busy || !e.target.closest('button')) return; const n = repay(); Sound.play('pay'); showWorth(); say(S.debt ? `還了 ${brief(n, S.cur)}，還欠一點。` : '還清了。'); $('#roll').focus({ preventScroll: true }); }; $('#purse .swap').onclick = () => { swap(); showWorth(null, true); }; say(stampCount() ? `按骰子，繼續走` : '按骰子，出發');
 })();

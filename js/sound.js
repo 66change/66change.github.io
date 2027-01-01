@@ -5,7 +5,7 @@ const Sound = (() => {
     if (!on) return null;
     try {
       if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .5; out.connect(ctx.destination); }
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
     } catch (e) { return null; }
     return ctx;
   };

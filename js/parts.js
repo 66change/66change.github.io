@@ -1,7 +1,10 @@
 /* 共用的小零件：文字、金額、骰子、印章、鈔票 */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* 手機開了「減少動態效果」：不轉、不飛、不撒紙花，但是節奏一樣，不能跳過 */
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-const wait = ms => new Promise(r => setTimeout(r, CALM.matches ? Math.min(ms, 80) : ms));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* 等動畫跑完；手機暫停動畫的時候，時間到了也會繼續，不會卡住 */
+const ended = (a, ms) => Promise.race([a.finished.catch(() => {}), wait(ms + 160)]);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -10,7 +13,7 @@ const WORDS = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', { gr
 const para = t => {
   t = t.replace(/(\d) (?=[\u4e00-\u9fff])/g, '$1\u00a0').replace(/([\u4e00-\u9fff]) (?=[A-Z$€£¥\d-])/g, '$1\u00a0'); if (t.length < 9) return `<span class="nb">${t}</span>`;
   const body = t.slice(0, -4), end = `<span class="nb">${t.slice(-4)}</span>`; if (!WORDS) return body + end;
-  let out = '', last = ''; for (const { segment, isWordLike } of WORDS.segment(body)) { if (isWordLike && last && !/[「『《（\u00a0．$￥]$/.test(last)) out += '<wbr>'; out += segment; last = segment; }
+  let out = '', last = ''; for (const { segment, isWordLike } of WORDS.segment(body)) { if (isWordLike && last && !/[「『《（\u00a0．$￥]$/.test(last) && !/^[了的嗎吧呢著過們得地裡]$/.test(segment)) out += '<wbr>'; out += segment; last = segment; }
   return `<span class="ka">${out}${end}</span>`;
 };
 /* 短句：一句一塊，只在句子之間換行 */
@@ -35,7 +38,6 @@ const tea = twd => twd < TEA ? '買不到一杯珍珠奶茶' : `大約 ${num(twd
 /* League Gothic 的數字很窄，一行放得下多大就多大 */
 const fit = (el, max) => { el.style.fontSize = max + 'px'; const room = el.parentElement.clientWidth, w = el.scrollWidth; if (w > room && room > 0) el.style.fontSize = Math.floor(max * room / w) + 'px'; };
 const countUp = (el, to, write, ms = 900) => new Promise(done => {
-  if (CALM.matches) { el.textContent = write(to); return done(); }
   const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3; el.textContent = write(to * e); k < 1 ? requestAnimationFrame(step) : done(); };
   requestAnimationFrame(step);
 });

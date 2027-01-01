@@ -12,7 +12,7 @@ const interest = () => { S.bill = S.debt > 0 ? Math.max(1, Math.round(S.debt * R
 const priceBox = d => {
   const t = priceOf(d), left = hand() - t;
   return `<div class="cost"><strong>${tag(d.price)}</strong><span><b>${money(t)}</b>${para(d.note)}</span></div>
-    <p class="left ${left < 0 ? 'owe' : ''}">${left < 0 ? `手上有 ${money(hand())}，<b>差 ${money(-left)}</b>` : `手上有 ${money(hand())}，付完剩 ${money(left)}`}</p>`;
+    <p class="left ${left < 0 ? 'owe' : ''}">${left < 0 ? `<span class="ka">手上有 ${money(hand())}，<wbr><b>差 ${money(-left)}</b></span>` : `<span class="ka">手上有 ${money(hand())}，<wbr>付完剩 ${money(left)}</span>`}</p>`;
 };
 const buttons = (d, short) => `<div class="acts">${btn(d.kind === 'good' ? (short ? '借錢捐' : '捐出去') : short ? '借錢買' : '買下來', 'yes', d.kind === 'good' ? 'give' : '')}${btn('先不要', 'no', 'quiet')}</div>`;
 const askDeal = async k => {
@@ -54,11 +54,11 @@ const auction = async p => {
 
 /* 到家：打開行李，或是直接再出門 */
 const homecoming = async () => {
-  const due = interest(), hi = draw('home', HOME); Sound.play('home');
+  const due = interest(), hi = draw('home', HOME); let paid = false; Sound.play('home');
   for (;;) {
     const n = luggage().length;
-    open(frame(svg('home'), `${head('Home', '到家')}<p class="story">${para(hi)}</p><p class="story">${para(n ? `行李箱裡有 ${n} 樣東西，還沒打開。` : '行李箱空空的，東西都收好了。')}</p>${S.debt ? `<p class="left owe">${para(`瑞士銀行寄來帳單。利息 ${money(due)}，一共欠 ${money(S.debt)}。`)}</p>` : ''}<div class="acts">${btn(n ? '打開行李' : '進家門', 'in')}${btn('再出門', 'out', 'quiet')}</div>`));
-    if (await ask() === 'out') break; location.hash = '#home';
+    open(frame(svg('home'), `${head('Home', '到家')}<p class="story">${para(hi)}</p><p class="story">${para(n ? `行李箱裡有 ${n} 樣東西，還沒打開。` : '行李箱空空的，東西都收好了。')}</p>${S.debt ? `<div class="left owe bill"><p>${para(paid ? `還了一些，還欠 ${money(S.debt)}。` : `瑞士銀行寄來帳單。利息 ${money(due)}，一共欠 ${money(S.debt)}。`)}</p>${hand() > 0 ? btn('還錢', 'repay', 'mini') : ''}</div>` : paid ? `<p class="left owe">${para('還清了。瑞士銀行有點捨不得你。')}</p>` : ''}<div class="acts">${btn(n ? '打開行李' : '進家門', 'in')}${btn('再出門', 'out', 'quiet')}</div>`));
+    const a = await ask(); if (a === 'out') break; if (a === 'repay') { repay(); paid = true; Sound.play('pay'); continue; } location.hash = '#home';
   }
   newLap(); close(); say('整盤換新景點，出發。'); await wait(700);
 };

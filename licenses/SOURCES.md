@@ -38,6 +38,32 @@
 | 韓國 | 景福宮門票 3,000 韓元，穿韓服免費（2026 年 10 月確認） | https://blog.namanecard.com/en/korea-palace-fee-hike-2027-on-hold-hanbok/ |
 | 巴拉圭 | 冰瑪黛茶 2020 年列入聯合國非物質文化遺產 | https://ich.unesco.org/en/RL/practices-and-traditional-knowledge-of-terere-in-the-culture-of-poha-nana-medicinal-herbs-in-paraguay-01603 |
 
+## 在哪裡
+
+| 地方 | 內容 | 來源 |
+|---|---|---|
+| 死海 | 約旦河谷裂谷、沒有出口 | https://en.wikipedia.org/wiki/Dead_Sea |
+| 冰島 | 板塊每年分開約 1.8 到 1.9 公分 | https://en.wikipedia.org/wiki/Geology_of_Iceland |
+| 聖母峰 | 尼泊爾和中國國界；是否還在長高，各家說法不同 | https://en.wikipedia.org/wiki/Mount_Everest |
+| 蒙古 | 每平方公里約 2.24 人，主權國家裡最低 | https://en.wikipedia.org/wiki/Mongolia |
+| 尼斯湖 | 大峽谷斷層，最深 229.8 公尺，水量比英格蘭和威爾斯的湖加起來多 | https://en.wikipedia.org/wiki/Loch_Ness |
+| 萊恩群島 | UTC+14，比夏威夷早整整 24 小時 | https://en.wikipedia.org/wiki/Line_Islands |
+| 邱吉爾鎮 | 哈德遜灣西岸，沒有對外公路 | https://en.wikipedia.org/wiki/Churchill,_Manitoba |
+| 烏尤尼鹽沼 | 海拔約 3,650 公尺，古代湖泊乾掉形成 | https://en.wikipedia.org/wiki/Salar_de_Uyuni |
+| 復活節島 | 離智利本土約 3,512 公里，離皮特肯島約 1,900 到 2,100 公里 | https://en.wikipedia.org/wiki/Easter_Island |
+| 維多利亞瀑布 | 寬 1,708 公尺，水氣最遠 50 公里外看得到 | https://en.wikipedia.org/wiki/Victoria_Falls |
+| 埃及 | 約 98% 到 99% 的人住在尼羅河沿岸 | https://en.wikipedia.org/wiki/Egypt |
+| 馬丘比丘 | 海拔 2,430 公尺，安地斯山東側，河繞三面 | https://en.wikipedia.org/wiki/Machu_Picchu |
+| 吐瓦魯 | 九座島，約在夏威夷和澳洲中間；最高點有 4.6 和 7.2 公尺兩種說法 | https://en.wikipedia.org/wiki/Tuvalu |
+| 基律納 | 北極圈以北 145 公里，永晝 50 天、永夜 22 天 | https://en.wikipedia.org/wiki/Kiruna |
+| 馬達加斯加 | 世界第四大島，約 9,000 萬年前和印度分開，九成以上野生動物是特有種 | https://en.wikipedia.org/wiki/Madagascar |
+| 孟加拉 | 恆河三角洲是世界最大的三角洲 | https://en.wikipedia.org/wiki/Ganges_Delta |
+| 烏茲別克、列支敦斯登、寮國 | 全世界只有兩個雙重內陸國；寮國是東南亞唯一的內陸國 | https://en.wikipedia.org/wiki/Landlocked_country |
+| 荷蘭 | 約 26% 的土地低於海平面，約 21% 的人住在那裡 | https://en.wikipedia.org/wiki/Netherlands |
+| 汶萊 | 婆羅洲由三個國家共有，汶萊分成兩塊 | https://en.wikipedia.org/wiki/Borneo |
+
+南極半島、阿貢火山和墨西哥城的古湖是一般地理常識，沒有另外附來源。
+
 ## 花錢的價錢
 
 | 東西 | 內容 | 來源 |
