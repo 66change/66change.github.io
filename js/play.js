@@ -2,34 +2,62 @@
 const SIZE = 24;
 const SPECIAL = { home: ['Start', '從這裡出發', '家'], lotto: ['Jackpot', '樂透', '大獎'], ...SCENE, air: ['Airport', '候機室', '自由選'], bag: ['Baggage', '行李轉盤', '看運氣'] };
 
+/* 不是景點，可是會送你東西的：[英文, 中文, 從哪裡來] */
+const FOLK = { ...Object.fromEntries(Object.keys(KIN).map(k => ['kin' + k, ['Family Tree', KIN[k][0] + '的族譜', '餐桌']])), kinall: ['The Whole Menu', '菜單全部打勾', '餐桌'], bag: ['Baggage', '行李轉盤', '機場'], odd: ['Bank of Odd Cents', '零頭存摺', '分行很多'], tip: ['Small Change', '零錢回來了', '朋友'], clerk: ['Your Banker', '零頭銀行的行員', '分行很多'] };
+
 /* ── 存檔：只存在這台裝置的瀏覽器裡。第一版存的印章和家當都還讀得到 ── */
 const KEY = 'keep-the-change.v1';
-const fresh = () => ({ v: 1, pos: 0, board: [], stamps: {}, tick: {}, loot: [], laps: 0, trip: 0, shown: {}, cur: 'TWD', sound: true, done: false, buys: [], debt: 0, flow: 0, bill: 0, decks: {} });
+const fresh = () => ({ v: 1, pos: 0, board: [], stamps: {}, tick: {}, loot: [], laps: 0, trip: 0, shown: {}, cur: 'TWD', sound: true, done: false, buys: [], debt: 0, flow: 0, bill: 0, share: 0, book: 1, decks: {}, set: [], tips: [], kept: 0, coins: 0, met: [], past: null, ate: {}, smug: [], kin: [], slips: [], odd: 0, oddN: 0, settled: 0 });
+/* 一本護照 120 個章，從所有景點裡挑。沒去過的先，然後是還有第二個故事的，都聽過的排最後。
+   第一本一定有全部的基本款，還有蒙古奶茶、瑞士的銀行、杜拜、咖啡和企鵝。已經蓋過章的、還在棋盤上的會留著 */
+const PAGE = 120, STARS = ['mn', 'ch', 'ae', 'et', 'aq'];
+const compose = (s, old = []) => {
+  const met = id => s.loot.filter(l => l.id === id).length, first = !s.loot.length, rank = id => met(id) ? (met(id) < 2 && Array.isArray(AGAIN[id]) ? 2 : 3) : BASICS.includes(id) || (first && STARS.includes(id)) ? 0 : 1;
+  const stay = STOPS.filter(id => old.includes(id)), rest = shuffle(STOPS.filter(id => !old.includes(id))).sort((a, b) => rank(a) - rank(b)), set = [...stay, ...rest.slice(0, Math.max(0, PAGE - stay.length))];
+  /* 每一本至少有四個地方中得到樂透 */
+  for (const id of rest.filter(x => LOTTO.includes(x) && !set.includes(x))) { if (set.filter(x => LOTTO.includes(x)).length >= 4) break; let i = set.length - 1; while (i >= 0 && (old.includes(set[i]) || rank(set[i]) < 1 || LOTTO.includes(set[i]))) i--; if (i < 0) break; set[i] = id; }
+  return old.length ? set : shuffle(set);
+};
 const S = (() => {
   const s = fresh();
   try {
     const o = JSON.parse(localStorage.getItem(KEY));
     if (o && o.v === 1) {
-      if (Array.isArray(o.board) && o.board.length === SIZE && o.board[0] === 'home' && o.board.filter(b => b === 'lotto').length < 2 && o.board.slice(1).every(b => STOPS.includes(b) || (SPECIAL[b] && b !== 'home'))) { s.board = o.board; s.pos = Number.isInteger(o.pos) && o.pos >= 0 && o.pos < SIZE ? o.pos : 0; }
-      for (const k of [...Object.keys(SCENE), 'bag', 'home', 'haul']) if (o.decks && Array.isArray(o.decks[k])) s.decks[k] = o.decks[k].filter(Number.isInteger);
+      if (Array.isArray(o.board) && o.board.length === SIZE && o.board[0] === 'home' && o.board.filter(b => b === 'lotto').length < 2 && o.board.slice(1).every(b => STOPS.includes(b) || DISH[b] || (SPECIAL[b] && b !== 'home'))) { s.board = o.board; s.pos = Number.isInteger(o.pos) && o.pos >= 0 && o.pos < SIZE ? o.pos : 0; }
+      if (!o.book && !s.board.some(b => PLACES[b] && !(o.stamps && o.stamps[b]))) { s.board = []; s.pos = 0; } /* 以前只有 63 站，蓋滿的人直接換一盤新景點 */
+      for (const k of [...Object.keys(SCENE), 'bag', 'home', 'haul', 'hi', 'sell', 'give', 'keep', 'wait', 'back', 'till', 'next', 'enough', 'beagle']) if (o.decks && Array.isArray(o.decks[k])) s.decks[k] = o.decks[k].filter(Number.isInteger);
       for (const k of ORDER) { if (o.stamps && typeof o.stamps[k] === 'string' && /^[\d.]{8,10}$/.test(o.stamps[k])) s.stamps[k] = o.stamps[k]; if (o.shown && Number.isInteger(o.shown[k])) s.shown[k] = o.shown[k]; if (o.tick && [...Object.values(DONE), ...Object.values(KIND).flatMap(q => q.tick)].includes(o.tick[k])) s.tick[k] = o.tick[k]; }
-      if (Array.isArray(o.loot)) s.loot = o.loot.filter(l => l && KIND[l.kind] && typeof l.gift === 'string' && (l.id === 'bag' || ORDER.includes(l.id)) && !/[<>&]/.test(l.gift + (l.worth || '')) && (!l.cash || (Number.isFinite(l.cash[0]) && RATES[l.cash[1]])));
+      if (Array.isArray(o.loot)) s.loot = o.loot.filter(l => l && KIND[l.kind] && typeof l.gift === 'string' && (FOLK[l.id] || ORDER.includes(l.id)) && !/[<>&]/.test(l.gift + (l.worth || '')) && (!l.cash || (Number.isFinite(l.cash[0]) && RATES[l.cash[1]])));
       for (const l of s.loot) if (l.id === 'gb') l.gift = PLACES.gb.gift; /* 這一站以前是愛丁堡動物園 */
       if (Array.isArray(o.buys)) s.buys = o.buys.filter(b => b && DEALS[b.d] && Number.isFinite(b.twd) && b.twd >= 0);
-      for (const k of ['debt', 'flow', 'bill']) if (Number.isFinite(o[k])) s[k] = o[k];
-      s.laps = o.laps | 0; s.trip = o.trip | 0; s.sound = o.sound !== false; if (SIGN[o.cur]) s.cur = o.cur;
+      for (const k of ['debt', 'flow', 'bill', 'share', 'kept', 'coins', 'tipLap', 'metLap', 'skip', 'odd', 'oddN', 'settled']) if (Number.isFinite(o[k])) s[k] = o[k];
+      if (Array.isArray(o.tips)) s.tips = o.tips.filter(t => t && typeof t.who === 'string' && t.who.length < 20 && !/[<>&]/.test(t.who) && Number.isInteger(t.lap));
+      if (Array.isArray(o.met)) s.met = o.met.filter(m => Number.isInteger(m) || ['twin', 'last'].includes(m));
+      if (o.ate) for (const id of MENU) if ([1, 2, 3].includes(o.ate[id])) s.ate[id] = o.ate[id];
+      if (Array.isArray(o.smug)) s.smug = MENU.map(id => DISH[id][9]).filter(t => t && o.smug.includes(t)).slice(0, 3);
+      if (Array.isArray(o.kin)) s.kin = [...Object.keys(KIN), 'all'].filter(k => o.kin.includes(k));
+      if (Array.isArray(o.slips)) s.slips = o.slips.filter(r => r && typeof r.w === 'string' && r.w.length < 20 && !/[<>&]/.test(r.w) && Number.isFinite(r.n) && r.n > 0 && /^\d\d\.\d\d$/.test(r.d)).slice(-40);
+      if (s.kept > 0 && !('odd' in o)) { s.oddN = s.kept; s.odd = s.kept * 47; } /* 有存摺以前說過的「不用找了」，銀行自己估了一個數字 */
+      if (o.past && ['worth', 'stamps', 'free', 'debt'].every(k => Number.isFinite(o.past[k]))) s.past = o.past;
+      const on = Object.keys(s.stamps), set = Array.isArray(o.set) ? [...new Set(o.set.filter(id => STOPS.includes(id)))] : [];
+      s.set = set.length >= 100 && on.every(id => set.includes(id)) ? set : compose(s, [...new Set([...on, ...s.board.filter(b => PLACES[b])])]);
+      s.laps = o.laps | 0; s.book = Math.max(1, o.book | 0); s.trip = o.trip | 0; s.sound = o.sound !== false; if (SIGN[o.cur]) s.cur = o.cur;
     }
   } catch (e) { /* 讀不到就重新開始 */ }
-  s.done = Object.keys(s.stamps).length === ORDER.length; return s;
+  if (!s.set.length) s.set = compose(s); s.done = Object.keys(s.stamps).length === s.set.length; return s;
 })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 存不了也能玩 */ } };
+/* 去過幾次。第一次說第一個故事，第二次說第二個，第三次再輪回來 */
+const been = id => S.loot.filter(l => l.id === id).length, second = id => been(id) % 2 === 1 && !!AGAIN[id];
+/* 蓋過章、還有一個故事沒聽過，這一圈也還沒去過 */
+const more = id => S.set.includes(id) && stamped(id) && been(id) === 1 && Array.isArray(AGAIN[id]) && !S.loot.some(l => l.id === id && l.lap === S.laps);
 const stamped = id => id in S.stamps, stampCount = () => Object.keys(S.stamps).length;
-/* 錢分四種：手上的現金、置產、做善事、欠瑞士銀行的。身家 = 手上 + 置產 - 欠的 */
+/* 錢分四種：手上的現金、置產、做善事、欠零頭銀行的。身家 = 手上 + 置產 - 欠的 */
 const ASSET = ['ae', 'us', 'mc', 'sg', 'it'];
 const sum = (a, f) => a.reduce((t, x) => t + f(x), 0), worthOf = l => l.cash ? toTWD(l.cash) : 0;
 const hand = () => Math.round(100 + S.flow + sum(S.loot, l => ASSET.includes(l.id) ? 0 : worthOf(l)) - sum(S.buys, b => b.twd));
 const owned = () => sum(S.loot, l => ASSET.includes(l.id) && !l.sold ? worthOf(l) : 0) + sum(S.buys, b => DEALS[b.d].kind === 'own' && !b.sold ? b.twd : 0);
-const given = () => sum(S.buys, b => DEALS[b.d].kind === 'good' ? b.twd : 0);
+const given = () => S.share + sum(S.buys, b => DEALS[b.d].kind === 'good' ? b.twd : 0);
 const wealth = () => hand() + owned() - S.debt;
 /* 做過善事的人，偶爾會收到另一種句子 */
 const mood = twd => { const good = S.buys.map(b => DEALS[b.d].line).filter(Boolean); return good.length && Math.random() < .35 ? pick(good) : pick(MOOD.find(([top]) => twd < top)[1]); };
@@ -38,19 +66,26 @@ const mood = twd => { const good = S.buys.map(b => DEALS[b.d].line).filter(Boole
 const table = $('#table'), token = $('#token'), card = $('#card'), stage = $('#stage'), cells = [];
 /* 一疊牌抽完才會再洗，所以同一件事不會一直出現 */
 const draw = (name, list) => { let d = (S.decks[name] || []).filter(i => list[i]); if (!d.length) d = shuffle(list.map((_, i) => i)); const i = d.pop(); S.decks[name] = d; save(); return list[i]; };
-/* 每一圈整盤換新。去過的不再出現；上一圈出現過的也不出現，除非剩下不到六個地方。
-   每圈一格樂透、一格機場、一格行李，其他是景點和路上的小事（街上、旅館、咖啡店、火車站、碼頭、郵局）。
-   景點越來越少的時候，一次只放一半，留一些給下一圈。 */
+/* 每一圈整盤換新。每圈一格樂透、一格機場、一格行李、三格吃的，其他是景點和路上的小事（街上、旅館、咖啡店、火車站、碼頭、郵局）。
+   景點怎麼挑：
+   1. 還沒蓋章的先出現，最久沒看到的排前面，兩個故事都聽過的排最後。
+   2. 同一個地方至少隔 REST 圈才會再出現。
+   3. 空出來的格子，放去過一次、還有第二個故事的地方。
+   4. 快蓋滿的時候剩下的地方很少，才會放寬到隔兩圈，不然會走不完。 */
+const REST = 4, FULL = 16, prizes = () => LOTTO.filter(id => S.set.includes(id) && !stamped(id));
 const deal = () => {
-  const now = ++S.laps, last = new Set(S.board), left = shuffle(STOPS.filter(id => !stamped(id))).sort((a, b) => (S.shown[a] || 0) - (S.shown[b] || 0)), fresh = left.filter(id => !last.has(id)), b = Array(SIZE).fill('');
+  const now = ++S.laps, seen = id => S.shown[id] === undefined ? -99 : S.shown[id], rested = id => now - seen(id) >= REST, old = id => been(id) > 1 ? 1 : 0, by = (a, b) => old(a) - old(b) || seen(a) - seen(b);
+  const left = shuffle(S.set.filter(id => !stamped(id))).sort(by), b = Array(SIZE).fill('');
   let pack = []; const scene = () => { if (!pack.length) pack = shuffle(Object.keys(SCENE)); return pack.pop(); };
-  b[0] = 'home'; const extra = shuffle([LOTTO.some(id => !stamped(id)) ? 'lotto' : scene(), 'air', 'bag', scene(), scene()]); [4, 8, 12, 16, 20].forEach((s, i) => { b[s + Math.floor(Math.random() * 3) - 1] = extra[i]; });
-  const bag = (fresh.length >= 6 ? fresh : left).slice(0, Math.min(SIZE - 6, Math.max(6, Math.ceil(left.length * .6)))); bag.forEach(id => { S.shown[id] = now; });
-  const mix = shuffle([...bag, ...Array.from({ length: SIZE - 6 - bag.length }, scene)]); S.board = b.map(x => x || mix.shift());
+  b[0] = 'home'; const extra = shuffle([prizes().length ? 'lotto' : scene(), 'air', 'bag', scene(), ...servings(3)]); [3, 6, 9, 12, 15, 18, 21].forEach((s, i) => { b[s + Math.floor(Math.random() * 3) - 1] = extra[i]; });
+  let bag = left.filter(rested).slice(0, FULL); const few = Math.min(6, left.length);
+  if (bag.length < few) bag = bag.concat(left.filter(id => !bag.includes(id)).sort((x, y) => seen(x) - seen(y)).slice(0, few - bag.length));
+  bag = bag.concat(shuffle(S.set.filter(id => more(id) && rested(id))).sort(by).slice(0, Math.max(0, FULL - 2 - bag.length))); bag.forEach(id => { S.shown[id] = now; });
+  const mix = shuffle([...bag, ...Array.from({ length: SIZE - 8 - bag.length }, scene)]); S.board = b.map(x => x || mix.shift());
 };
 const paint = (i, flip) => {
-  const id = S.board[i], c = cells[i], p = PLACES[id], [en, spot, zh] = p ? [p.en, p.spot, p.zh] : SPECIAL[id];
-  const draw = () => { c.className = 'cell' + (p ? '' : id === 'lotto' ? ' win' : ' sp') + (p && stamped(id) ? ' been' : '') + (zh.length > 5 ? ' long' : zh.length > 4 ? ' five' : zh.length > 3 ? ' four' : '') + (i === S.pos ? ' here' : ''); c.innerHTML = `<div class="face">${svg(id)}<div class="nm"><b lang="en">${en}</b><span>${spot}</span><small>${zh}</small></div></div>${p && stamped(id) ? `<i class="tick">${S.tick[id] || KIND[p.kind].tick[0]}</i>` : ''}`; const b = $('.nm', c); b.style.setProperty('--word', Math.max(...en.split(' ').map(w => w.length))); b.style.setProperty('--all', en.length); };
+  const id = S.board[i], c = cells[i], p = PLACES[id], f = DISH[id], [en, spot, zh] = p ? [p.en, p.spot, p.zh] : f || SPECIAL[id];
+  const draw = () => { c.className = 'cell' + (p ? '' : f ? ' eat' : id === 'lotto' ? ' win' : ' sp') + (p && stamped(id) ? ' been' : '') + (zh.length > 5 ? ' long' : zh.length > 4 ? ' five' : zh.length > 3 ? ' four' : '') + (i === S.pos ? ' here' : ''); c.innerHTML = `<div class="face">${svg(id)}<div class="nm"><b lang="en">${en}</b><span>${spot}</span><small>${zh}</small></div></div>${p && stamped(id) ? `<i class="tick">${more(id) ? '再來' : S.tick[id] || KIND[p.kind].tick[0]}</i>` : f && S.ate[id] ? '<i class="tick">吃過</i>' : ''}`; const b = $('.nm', c); b.style.setProperty('--word', Math.max(...en.split(' ').map(w => w.length))); b.style.setProperty('--all', en.length); };
   if (!flip) draw(); else if (CALM.matches) setTimeout(draw, i * 22); else setTimeout(() => ended(c.animate([{ transform: 'none' }, { transform: 'scaleY(0)' }], { duration: 120 }), 120).then(() => { draw(); c.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 150 }); }), i * 22);
 };
 const here = () => cells.forEach((c, i) => c.classList.toggle('here', i === S.pos));
@@ -84,15 +119,17 @@ const swap = () => { const o = Object.keys(SIGN).filter(c => c !== S.cur); S.cur
 const mark = n => { for (let k = 1; k <= n; k++) { const c = cells[(S.pos + k) % SIZE]; c.insertAdjacentHTML('beforeend', `<i class="step">${k}</i>`); if (k === n) c.classList.add('goal'); } };
 const unmark = i => { const s = $('.step', cells[i]); if (s) s.remove(); cells[i].classList.remove('goal'); };
 const newLap = () => { deal(); S.board.forEach((_, i) => paint(i, true)); };
-const few = () => STOPS.length - stampCount() <= 20;
+/* 骰到幾點就走幾步，一步不多、一步不少。
+   快到家的時候，最多只會骰到剛好到家的點數；景點剩下不多的時候，會骰到還沒去過的地方，或是還沒吃過的東西。 */
+const few = () => S.set.length - stampCount() <= 20;
+const toss = () => {
+  const all = Array.from({ length: Math.min(6, SIZE - S.pos) }, (_, i) => i + 1), want = few() ? all.filter(n => { const id = S.board[(S.pos + n) % SIZE]; return DISH[id] ? !S.ate[id] : PLACES[id] && !stamped(id); }) : [];
+  return pick(want.length ? want : all);
+};
 const walk = async n => {
   const dir = Math.sign(n);
   for (let k = 1; k <= Math.abs(n); k++) {
-    Sound.play('hop', k - 1); await leap((S.pos + dir + SIZE) % SIZE); unmark(S.pos);
-    /* 剩下不多的時候，經過沒去過的地方就停下來，不用一直繞 */
-    if (few() && dir > 0 && k < n && PLACES[S.board[S.pos]] && !stamped(S.board[S.pos])) { cells.forEach((_, i) => unmark(i)); say('沒去過，停下來。'); return; }
-    /* 繞完一圈，到家就停 */
-    if (S.pos === 0 && dir > 0) { cells.forEach((_, i) => unmark(i)); say('到家了。'); return; }
+    Sound.play('hop', k - 1); if (S.coins > 9) Sound.play('jingle', S.coins); await leap((S.pos + dir + SIZE) % SIZE); unmark(S.pos);
   }
 };
 
@@ -107,7 +144,8 @@ const begin = () => {
 const face = n => { $('#roll .cap3').innerHTML = keyDie(n); };
 const roll = async () => {
   if (busy) return; busy = true; const b = $('#roll'), cap = $('#roll .cap3'); b.disabled = true; if (!started) begin();
-  const n = 1 + Math.floor(Math.random() * 6); Sound.play('dice'); say('');
+  if (S.done) { await finale(); busy = false; b.disabled = false; return; } /* 蓋滿以後關掉視窗，下次打開從這裡接 */
+  const n = toss(); Sound.play('dice'); say('');
   cap.animate(CALM.matches ? [{ transform: 'none' }, { transform: 'translateY(-9px)' }, { transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translate(-22px,-70px) rotate(-140deg)' }, { transform: 'translate(16px,0) rotate(-250deg)' }, { transform: 'translate(6px,-26px) rotate(-320deg)' }, { transform: 'rotate(-360deg)' }], { duration: 760, easing: 'ease-out' });
   for (let i = 0; i < 9; i++) { face(1 + Math.floor(Math.random() * 6)); await wait(75); }
   face(n); mark(n); say(`走 ${n} 步`); b.setAttribute('aria-label', `擲出 ${n}`); await wait(700); table.classList.add('moving');
@@ -148,15 +186,24 @@ const reveal = async (id, r) => {
   const st = $('.prize strong', card);
   if (r.cash || r.paid) { const put = v => (twd > 0 ? '+' : '') + money(v); st.textContent = put(twd); const room = $('.prize', card).clientWidth; if (st.scrollWidth > room) st.style.fontSize = Math.floor(62 * room / st.scrollWidth) + 'px'; snug(card); countUp(st, twd, put); }
   await ask();
-  const first = !stamped(id); S.stamps[id] = S.stamps[id] || today(); S.tick[id] = r.tick || S.tick[id] || pick(KIND[p.kind].tick); S.loot.push({ id, kind: r.kind === 'good' ? 'free' : r.kind, gift: r.gift, in: 1, ...(r.cash && { cash: r.cash }), ...(r.worth && { worth: r.worth }), ...(r.spot && { spot: r.spot }), ...(r.hide && { hide: 1 }) }); const lent = settle(); save(); if (lent) $('.acts', card).insertAdjacentHTML('beforebegin', `<p class="left owe">${para(loan(lent))}</p>`);
+  const first = !stamped(id); S.stamps[id] = S.stamps[id] || today(); S.tick[id] = r.tick || pick(KIND[r.kind === 'good' ? 'free' : r.kind].tick); S.loot.push({ id, kind: r.kind === 'good' ? 'free' : r.kind, gift: r.gift, in: 1, lap: S.laps, ...(r.two && { two: 1 }), ...(r.cash && { cash: r.cash }), ...(r.worth && { worth: r.worth }), ...(r.spot && { spot: r.spot }), ...(r.hide && { hide: 1 }) }); const lent = settle(); save(); if (lent) $('.acts', card).insertAdjacentHTML('beforebegin', `<p class="left owe">${para(loan(lent))}</p>`);
   const b = $('.btn', card); b.disabled = true; $('.slip', card).scrollIntoView({ block: 'nearest' }); await press($('.slip', card), id, r.art); b.disabled = false; b.textContent = '繼續走'; b.focus({ preventScroll: true });
-  await ask(); const d = dealAt(id); if (d) await offer(d); close(); Party.clear(); paint(S.pos); if (!$('#board').hidden) showWorth(before, true);
-  if (first && stampCount() === ORDER.length && !S.done) await finale();
+  await ask(); const d = dealAt(id, !first); if (d) await offer(d); close(); Party.clear(); paint(S.pos); if (!$('#board').hidden) showWorth(before, true);
+  const full = first && stampCount() === S.set.length && !S.done; if (!d && !full) { await wait(260); await after(id); }
+  if (full) await finale();
 };
 
 const visit = async id => {
-  const p = PLACES[id]; let r = { kind: p.kind, end: p.end, gift: p.gift, cash: p.cash, worth: p.worth, fact: p.fact };
-  if (p.play === 'million') {
+  const p = PLACES[id], two = second(id) && AGAIN[id]; let r = { kind: p.kind, end: p.end, gift: p.gift, cash: p.cash, worth: p.worth, fact: (two && two.fact) || p.fact };
+  if (Array.isArray(two)) {
+    const [t, b, end, gift, fact, x = {}] = two; open(frame(svg(id), `${headOf(p)}<p class="story">${para(t)}</p><div class="acts">${btn(b)}</div>`)); await ask();
+    return reveal(id, { two: 1, kind: x.k || p.kind, end, gift, fact, ...(['', 'key'].includes(spotOf({ id })) && { spot: pick(['wall', 'shelf', 'fridge']) }), ...(x.w && { worth: x.w }), ...(x.c && { cash: x.c }) });
+  }
+  if (p.join) {
+    /* 節慶：選怎麼參加 */
+    open(frame(svg(id), `${headOf(p)}${whereIs(p)}<p class="story">${para(p.say)}</p><div class="acts">${p.join.map(([b], i) => btn(b, String(i), i ? 'quiet' : '')).join('')}</div>`));
+    const [, end, gift] = p.join[+await ask()]; r = { ...r, end, gift };
+  } else if (p.play === 'million') {
     open(`<div class="txt">${headOf(p)}<p class="story">${para(p.steps[0][0])}</p><div class="money">${Object.keys(MILLION).map(c => `<button type="button" data-a="${c}"><span class="coin">${SIGN[c].trim()}</span>${CUR[c]}</button>`).join('')}</div></div>`, 'wide');
     const c = await ask(); r = { ...r, cash: [1e6, c], end: MILLION[c], gift: `一百萬${CUR[c]}`, line: c === 'TWD' ? '原封不動的台幣' : `1,000,000 ${CUR[c]}` };
   } else if (p.play === 'tower') {
@@ -190,7 +237,7 @@ const HAUL = [
 /* 八種輪完才會再出現同一種 */
 const nextHaul = () => draw('haul', HAUL);
 const lottery = async () => {
-  const id = pick(LOTTO.filter(k => !stamped(k))), p = PLACES[id], [cur, top, low] = p.lotto, h = nextHaul(), n = h.n, bill = h.low ? low : top, sum = bill * n, all = sum.toLocaleString('en-US'), layers = n < 2 ? 0 : n < 20 ? 2 : n < 100 ? 3 : n < 500 ? 4 : 5;
+  const id = pick(prizes()), p = PLACES[id], [cur, top, low] = p.lotto, h = nextHaul(), n = h.n, bill = h.low ? low : top, sum = bill * n, all = sum.toLocaleString('en-US'), layers = n < 2 ? 0 : n < 20 ? 2 : n < 100 ? 3 : n < 500 ? 4 : 5;
   /* 開獎 */
   open(`<div class="txt"><h2 lang="en">Jackpot</h2><p>樂透開獎</p><div class="balls">${'<span class="ball">0</span>'.repeat(6)}</div><p class="quip" aria-live="polite">${lines('第一個號碼，中了。')}</p><div class="acts">${btn('看獎金')}</div></div>`, 'wide jack');
   const go = $('.btn', card), balls = $$('.ball', card), q = $('.quip', card); go.disabled = true; let on = 0; const spin = setInterval(() => balls.forEach((b, i) => { if (i >= on) b.textContent = String(1 + Math.floor(Math.random() * 49)); }), 55);
@@ -219,7 +266,9 @@ const flyTo = async i => { close(); Sound.play('free'); cells[i].classList.add('
 /* 路上的小事 */
 const mine = k => k === 'ae' ? S.loot.some(l => l.id === 'ae' && !l.sold) : S.buys.some(b => b.d === k && !b.sold);
 const street = async at => {
+  if (await someone(at)) return;
   const list = ROAD.filter(r => r.at === at); let r = draw(at, list); for (let i = 0; i < 40 && r.need && !mine(r.need); i++) r = draw(at, list);
+  if (r.who) return change(r, -r.cash, at, head(SCENE[at][0], SCENE[at][1]));
   const before = wealth(); S.flow += r.cash; const lent = settle(); save(); Sound.play(r.cash < 0 ? 'pay' : r.cash ? 'rich' : 'free');
   open(frame(svg(r.need ? (DEALS[r.need] ? DEALS[r.need].art : 'ae') : at), `${head(SCENE[at][0], SCENE[at][1])}<p class="story">${para(r.t)}</p>${r.cash ? `<div class="cost"><strong>${r.cash > 0 ? '+' : ''}${money(r.cash)}</strong></div>` : ''}${lent ? `<p class="left owe">${para(loan(lent))}</p>` : ''}<div class="acts">${btn(r.btn)}</div>`), 'deal');
   await ask(); close(); if (!$('#board').hidden) showWorth(before, true);
@@ -227,7 +276,8 @@ const street = async at => {
 
 const land = async () => {
   const id = S.board[S.pos]; save();
-  if (id === 'lotto') return LOTTO.some(k => !stamped(k)) ? lottery() : street('road');
+  if (id === 'lotto') return prizes().length ? lottery() : street('road');
+  if (DISH[id]) return feast(id);
   if (SCENE[id]) return street(id);
   if (id === 'home') return homecoming();
   if (id === 'air') {
@@ -238,13 +288,16 @@ const land = async () => {
     const l = draw('bag', LUGGAGE); open(frame(svg('bag'), `${head('Baggage', '行李轉盤')}<p class="story">${para(l.t)}</p>${l.gift ? `<div class="prize"><strong class="han">無價</strong><span>哈哈獎：${l.gift}</span></div>` : ''}<div class="acts">${btn(l.btn)}</div>`)); await ask(); close();
     if (l.gift) { S.loot.push({ id: 'bag', kind: 'free', gift: l.gift, in: 1 }); return save(); } if (l.go > 0) mark(l.go); await wait(300); await walk(l.go); await wait(160); return land();
   }
-  if (stamped(id)) { open(frame(svg(id), `${headOf(PLACES[id], false)}<p class="story">${para('這一站蓋過章了。櫃檯幫你改票，直接飛去沒去過的地方。')}</p><div class="acts">${btn('換登機證')}</div>`)); await ask(); return flyTo(nextNew()); }
+  if (stamped(id) && !more(id)) { open(frame(svg(id), `${headOf(PLACES[id], false)}<p class="story">${para('這一站蓋過章了。櫃檯幫你改票，直接飛去沒去過的地方。')}</p><div class="acts">${btn('換登機證')}</div>`)); await ask(); return flyTo(nextNew()); }
   return visit(id);
 };
 
+/* 蓋滿一本：錢和家裡的東西都留著，換一本新護照，從頭再蓋 */
 const finale = async () => {
-  S.done = true; save(); Sound.play('end'); const free = S.loot.filter(l => l.kind === 'free').length;
-  open(frame(svg('token'), `<div class="head">${LOGO}</div><p class="story">${para(`${ORDER.length} 個章，全部蓋滿了。你的身家是 ${money(wealth())}，還有 ${free} 件無價的東西。`)}</p>${given() ? `<p class="story">${para(`你做了 ${S.buys.filter(b => DEALS[b.d].kind === 'good').length} 件善事。那些地方的人，記得你的名字。`)}</p>` : ''}<p class="story">${para('服務生還在等你。你把剩下的零錢推過去，說：「不用找了。」')}</p><div class="acts">${btn('翻護照')}</div>`)); Party.cannon(150); await ask(); close(); location.hash = '#passport';
+  S.done = true; save(); Sound.play('end'); const free = S.loot.filter(l => l.kind === 'free').length, full = S.book;
+  open(frame(svg('token'), `<div class="head">${LOGO}</div><p class="story">${para(`${full > 1 ? `第 ${full} 本護照，` : ''}${S.set.length} 個章全部蓋滿了。你的身家是 ${money(wealth())}，還有 ${free} 件無價的東西，吃過 ${ateCount()} 道菜。`)}</p>${given() || S.buys.length ? `<p class="story">${para(`你做了 ${S.buys.filter(b => DEALS[b.d].kind === 'good').length} 件善事。那些地方的人，記得你的名字。`)}</p>` : ''}<p class="story">${para(S.kept ? `你說過 ${S.kept} 次「不用找了」。那些人今天都來了，搶著幫你結帳，還跟服務生說：「不用找了。」` : S.coins ? `服務生還在等你。你把口袋裡的 ${S.coins} 枚零錢倒在桌上，第一次說：「不用找了。」` : '服務生還在等你。你把剩下的零錢推過去，說：「不用找了。」')}</p><div class="acts">${btn('看整本護照', 'see')}${btn('換一本新的，再出發', 'new', 'quiet')}</div>`)); Party.cannon(150);
+  while (await ask() === 'see') location.hash = '#passport';
+  await settleUp(); S.book++; S.stamps = {}; S.tick = {}; S.set = compose(S); S.done = false; S.pos = 0; save(); close(); newLap(); seat(); here(); say(`第 ${S.book} 本護照，出發。`); await wait(700);
 };
 
 /* ── 擺好棋盤 ── */

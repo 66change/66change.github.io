@@ -5,16 +5,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Keep the Change 零錢不用找了</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="有的貴，有的看起來很貴，有的無價。擲骰子環遊世界，蓋滿 63 個護照章。">
+<meta name="description" content="身上一百元，派頭一百億。擲骰子環遊世界，每次都說不用找了。零頭銀行都記得。">
 <meta property="og:title" content="Keep the Change｜零錢不用找了">
-<meta property="og:description" content="有的貴，有的看起來很貴，有的無價。Roll the dice. See the world.">
+<meta property="og:description" content="身上一百元，派頭一百億。零頭銀行都記得。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://66change.github.io/">
 <meta property="og:image" content="https://66change.github.io/img/share.jpg">
 <meta name="theme-color" content="#FBF4E1">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=08">
-<link rel="stylesheet" href="css/art.css?v=08">
+<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/art.css?v=14">
+<link rel="stylesheet" href="css/door.css?v=14">
+<link rel="stylesheet" href="css/menu.css?v=14">
+<link rel="stylesheet" href="css/bank.css?v=14">
 </head>
 <body>
 <!-- 插圖共用的斜線與網點 -->
@@ -24,12 +27,26 @@
   <pattern id="d" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r=".8" fill="#24504D"/></pattern>
 </defs></svg>
 
+<!-- 歡迎畫面：皮箱說不用找了，行員端著銀盤，下面是行李輸送帶 -->
+<section id="door" aria-label="歡迎" hidden>
+  <div class="hall">
+    <div class="mark"></div>
+    <p class="zh">零錢不用找了</p>
+    <p class="vow"><span>身上一百元。</span><span>派頭一百億。</span><span>零頭銀行都記得。</span></p>
+    <div class="gates"></div>
+  </div>
+  <div class="floor" aria-hidden="true"><div class="scene"></div></div>
+  <div class="belt"><div class="run" aria-hidden="true"></div><button class="fx" type="button" role="switch"><span>特效</span><i></i><b></b></button></div>
+  <div class="notice" hidden></div>
+</section>
+
 <header>
   <a class="logo" href="#board" aria-label="Keep the Change，零錢不用找了"></a>
   <nav aria-label="主選單">
     <a href="#board" data-pip="1"><span>棋盤</span></a>
     <a href="#passport" data-pip="2"><span>護照</span></a>
-    <a href="#home" data-pip="3"><span>你家</span></a>
+    <a href="#menu" data-pip="3"><span>菜單</span></a>
+    <a href="#home" data-pip="4"><span>你家</span></a>
   </nav>
   <button id="sound" type="button" aria-pressed="true" aria-label="音效"></button>
 </header>
@@ -64,22 +81,38 @@
     </div>
   </section>
   <section id="passport" aria-label="護照" hidden></section>
+  <section id="menu" aria-label="菜單" hidden></section>
   <section id="home" aria-label="你家" hidden></section>
 </main>
 
 <dialog id="recall" aria-label="這一站"></dialog>
 <noscript><p class="nojs">這個遊戲需要開啟 JavaScript 才能玩。</p></noscript>
 
-<script src="js/data.js?v=08"></script>
-<script src="js/deals.js?v=08"></script>
-<script src="js/art.js?v=08"></script>
-<script src="js/logo.js?v=08"></script>
-<script src="js/sound.js?v=08"></script>
-<script src="js/parts.js?v=08"></script>
-<script src="js/party.js?v=08"></script>
-<script src="js/play.js?v=08"></script>
-<script src="js/money.js?v=08"></script>
-<script src="js/home.js?v=08"></script>
-<script src="js/app.js?v=08"></script>
+<script src="js/data.js?v=14"></script>
+<script src="js/world.js?v=14"></script>
+<script src="js/again.js?v=14"></script>
+<script src="js/fest.js?v=14"></script>
+<script src="js/sights.js?v=14"></script>
+<script src="js/food.js?v=14"></script>
+<script src="js/deals.js?v=14"></script>
+<script src="js/art.js?v=14"></script>
+<script src="js/art2.js?v=14"></script>
+<script src="js/art3.js?v=14"></script>
+<script src="js/art4.js?v=14"></script>
+<script src="js/art5.js?v=14"></script>
+<script src="js/art6.js?v=14"></script>
+<script src="js/art7.js?v=14"></script>
+<script src="js/logo.js?v=14"></script>
+<script src="js/sound.js?v=14"></script>
+<script src="js/parts.js?v=14"></script>
+<script src="js/party.js?v=14"></script>
+<script src="js/play.js?v=14"></script>
+<script src="js/money.js?v=14"></script>
+<script src="js/folk.js?v=14"></script>
+<script src="js/bank.js?v=14"></script>
+<script src="js/eat.js?v=14"></script>
+<script src="js/home.js?v=14"></script>
+<script src="js/door.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

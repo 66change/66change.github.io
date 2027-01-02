@@ -1,20 +1,26 @@
 /* 共用的小零件：文字、金額、骰子、印章、鈔票 */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-/* 手機開了「減少動態效果」：不轉、不飛、不撒紙花，但是節奏一樣，不能跳過 */
-const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+/* 手機開了「減少動態效果」：不轉、不飛、不撒紙花，但是節奏一樣，不能跳過。
+   在歡迎畫面可以只為這個遊戲把特效叫回來，也可以放假；沒有選過就照手機的設定 */
+const MOTION = 'keep-the-change.motion', quiet = matchMedia('(prefers-reduced-motion: reduce)');
+const CALM = {
+  pick: (() => { try { const v = localStorage.getItem(MOTION); return v === 'on' || v === 'off' ? v : ''; } catch (e) { return ''; } })(),
+  get asked() { return quiet.matches; }, get matches() { return this.pick ? this.pick === 'off' : quiet.matches; },
+  set(v) { this.pick = v; try { localStorage.setItem(MOTION, v); } catch (e) { /* 記不住就只有這一次 */ } this.show(); },
+  show() { document.documentElement.classList.toggle('calm', this.matches); }
+};
+CALM.show(); quiet.addEventListener && quiet.addEventListener('change', () => CALM.show());
 const wait = ms => new Promise(r => setTimeout(r, ms));
 /* 等動畫跑完；手機暫停動畫的時候，時間到了也會繼續，不會卡住 */
 const ended = (a, ms) => Promise.race([a.finished.catch(() => {}), wait(ms + 160)]);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* 斷行：詞不拆開，數字和單位不分開，結尾四個字綁在一起，不會有一個字自己掉到下一行 */
-const WORDS = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : null;
+/* 長句排滿一整行才換行；數字和單位不分開，最後三個字連同後面的標點綁在一起，不會有一個字自己掉到下一行 */
 const para = t => {
   t = t.replace(/(\d) (?=[\u4e00-\u9fff])/g, '$1\u00a0').replace(/([\u4e00-\u9fff]) (?=[A-Z$€£¥\d-])/g, '$1\u00a0'); if (t.length < 9) return `<span class="nb">${t}</span>`;
-  const body = t.slice(0, -4), end = `<span class="nb">${t.slice(-4)}</span>`; if (!WORDS) return body + end;
-  let out = '', last = ''; for (const { segment, isWordLike } of WORDS.segment(body)) { if (isWordLike && last && !/[「『《（\u00a0．$￥]$/.test(last) && !/^[了的嗎吧呢著過們得地裡]$/.test(segment)) out += '<wbr>'; out += segment; last = segment; }
-  return `<span class="ka">${out}${end}</span>`;
+  const at = t.search(/(?:[\u4e00-\u9fff\w][^\u4e00-\u9fff\w]*){3}$/), k = at < 1 || t.length - at > 9 ? t.length - 3 : at;
+  return `${t.slice(0, k)}<span class="nb">${t.slice(k)}</span>`;
 };
 /* 短句：一句一塊，只在句子之間換行 */
 const lines = t => t.split(/(?<=[。，！？])/).map(s => `<span class="sen">${s}</span>`).join('');
@@ -34,6 +40,8 @@ const num = n => Math.round(Math.abs(n)).toLocaleString('en-US');
 const money = (twd, cur = 'TWD') => { const v = twd / RATES.TWD * RATES[cur]; return (Math.round(v) < 0 ? '−' : '') + SIGN[cur] + num(v); };
 /* 短的寫法：1,234 萬、1.2 億 */
 const brief = (twd, cur = 'TWD') => { const v = twd / RATES.TWD * RATES[cur], a = Math.abs(v), f = (n, u) => `${n < 100 ? (Math.round(n * 10) / 10).toLocaleString('en-US') : Math.round(n).toLocaleString('en-US')} ${u}`; return (v < 0 ? '−' : '') + (a < 1e4 ? Math.round(a).toLocaleString('en-US') : a < 1e8 ? f(a / 1e4, '萬') : f(a / 1e8, '億')); };
+/* 後面要接「元」的時候：3,200 元、6.1 億元 */
+const yuan = twd => { const b = brief(twd); return /\d$/.test(b) ? `${b} 元` : `${b}元`; };
 const tea = twd => twd < TEA ? '買不到一杯珍珠奶茶' : `大約 ${num(twd / TEA)} 杯珍珠奶茶`;
 /* League Gothic 的數字很窄，一行放得下多大就多大 */
 const fit = (el, max) => { el.style.fontSize = max + 'px'; const room = el.parentElement.clientWidth, w = el.scrollWidth; if (w > room && room > 0) el.style.fontSize = Math.floor(max * room / w) + 'px'; };

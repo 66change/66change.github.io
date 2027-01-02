@@ -1,6 +1,6 @@
 # 事實來源
 
-查證日期 2027 年 1 月 1 日。
+查證日期 2027 年 1 月 1 日到 2 日。
 
 | 站點 | 內容 | 來源 |
 |---|---|---|
@@ -91,8 +91,108 @@
 | 印度學校午餐 | 一個孩子一年 1,500 盧比 | https://www.akshayapatra.org |
 | 寮國讀書會 | 一場約 400 美元 | https://www.bigbrothermouse.com/literacy/donate.html |
 | 馬達加斯加猴麵包樹 | 一場村民大會 95 英鎊 | https://www.fauna-flora.org/appeal/save-baobabs |
+| 柬埔寨掃雷鼠 | 30 美元清 30 平方公尺；網球場大小約 30 分鐘，人用探測器最多四天 | https://apopo.org/?p=174782 |
+| 巴基斯坦竹屋 | 一間 25,000 盧比，約 89 美元；另有報導是 42,800 盧比 | https://www.dawn.com/news/1790484 |
+| 肯亞沙壩 | 一座估計約 2,000 美元 | https://allafrica.com/stories/202410150075.html |
+| 肯亞沙壩 | 沙子體積的 25% 到 40% 可以存水，可供一千人以上使用 | https://en.wikipedia.org/wiki/Sand_dam |
+| 肯亞蜂箱籬笆 | 一英畝約 1,200 美元，可用約十年 | https://www.scientificamerican.com （living bee fences） |
+| 肯亞蜂箱籬笆 | 作物成熟季，最多 86% 的大象避開 | https://www.ox.ac.uk/node/8769954 |
+| 塞內加爾綠色長城 | 每投入 1 美元平均帶回 1.2 美元 | https://www.unccd.int/resources/unccd-library/economic-efficiency-and-targeting-african-great-green-wall |
+| 哥斯大黎加雨林 | 擴充計畫每英畝 1,177.63 美元 | https://www.rainforesttrust.org/urgent-projects/bridge-the-gap-for-species-protection-in-costa-rica/ |
+| 哥倫比亞咖啡 | 國內參考收購價，125 公斤 2,617,000 披索（2025 年 12 月 19 日） | https://federaciondecafeteros.org |
+| 大山千枚田 | 100 平方公尺一年三萬日圓，一年約七次農事 | https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202011/202011_02_jp.html |
+| 越南紅樹林 | 12,000 公頃約 110 萬美元，每年省下約 730 萬美元修堤費 | https://preparecenter.org/wp-content/sites/default/files/164_eng_mangroves_vietnam.pdf |
+| 義大利認養羊 | 一年 190 歐元，寄回差不多價錢的起司 | La Porta dei Parchi 牧場（Anversa degli Abruzzi） |
+| 非洲腳踏車 | 一台 165 美元 | https://trekbikes.com/wbr-donate |
+| 尼泊爾白內障手術 | 一次約 25 美元 | https://www.hollows.org/what-we-do/our-stories/krishnas-story/ |
+| 珊瑚 | 一株 30 美元起 | https://coralgardeners.org |
+
+修路（土のう）、補梯田石牆、積木斜坡和抓霧的網，查不到單價，所以做成「不用錢，出力就好」。
+土のう修路：https://www.worldbank.org/en/news/feature/2025/05/15/from-classrooms-to-roads-how-ordinary-citizens-are-transforming-zambia-and-kenya
+抓霧的網：1,700 平方公尺、十六個村子，https://ssir.org/articles/entry/conjuring_liquid_gold_from_air
+
+| 其他新的價錢 | 內容 | 來源 |
+|---|---|---|
+| 烏干達大猩猩許可證 | 外國旅客 800 美元，一小時 | https://monitor.co.ug/uganda/news/national/uganda-increases-prices-for-tourism-activities-for-2024-2026-4514730 |
+| 薩姆索島風車 | 最便宜的一股 3,000 丹麥克朗，約 450 戶持有 | https://worldcrunch.com/tech-science/in-denmark-the-world039s-first-self-sufficient-green-island/ |
+| 丹麥克朗匯率 | 用歐元的固定匯率 7.46 換算 | 自行換算 |
+
+每繞一圈的收成是遊戲裡估的小數目，不是查來的行情。
+
+## 節慶、南極和北極
+
+| 地方 | 內容 | 來源 |
+|---|---|---|
+| 各國節慶 | 白川鄉點燈、藏王樹冰、潑水節、聖派翠克節、亞維農藝術節、慕尼黑啤酒節、里約和威尼斯嘉年華的時間與特色 | https://www.galilee.com.tw/world_carnival |
+| 奔牛節 | 7 月 7 日到 14 日早上八點，848.6 公尺，大約兩分鐘 | https://www.pamplona.es/en/turismo/sanfermin/encierro |
+| 奔牛節 | 沒有人能從頭跑到尾 | https://www.sanfermin.com/en/running-of-the-bulls/ |
+| 啤酒節 | 2026 年約 740 萬人，最多的一次 | https://stadt.muenchen.de/dam/Home/Stadtverwaltung/Referat-fuer-Arbeit-und-Wirtschaft/presse/pm/PR-Meldungen-OF/vorlaeufiger_Schlussbericht_2026.pdf |
+| 啤酒節 | 2025 年 16 天收回 116,000 個被帶走的杯子 | https://www.oktoberfest.de/en/magazin/oktoberfest-news/die-wiesn-2025 |
+| 啤酒節 | 失物裡有假牙、馬桶刷、活蚱蜢 | https://www.oktoberfest.de/en/magazine/the-wiesn-for-gescheidhaferl |
+| 白川鄉點燈 | 2027 年 1 月 11、17、24、31 日，要預約 | https://activityjapan.com/feature/shirakawago-illumination/ |
+| 藏王樹冰 | 冷杉受蟲害，把山下的樹苗移到山上 | https://www.rinya.maff.go.jp/j/kokuyu_rinya/jissi/attach/pdf/jirei-14.pdf |
+| 阿美族年祭 | 年齡階級用當年的大事取名，例如「拉電腦」 | https://www.thenewslens.com/article/75707 |
+| 梅多克馬拉松 | 1985 年開始，二十幾個紅酒站，38 公里生蠔、39 公里牛排 | https://www.thedrinksbusiness.com/?p=729255 |
+| 梅多克馬拉松 | 六個半小時關門，冠軍得到跟體重一樣重的酒 | https://marathonhandbook.com/medoc-marathon-40th-edition-results/ |
+| 蘿蔔之夜 | 12 月 23 日，1897 年開始比賽；2025 年用了 14 公噸 | https://mexiconewsdaily.com/culture/oaxacas-humble-radish-gets-its-big-christmas-moment/ |
+| 盧克班收穫節 | 5 月 15 日，用收成和米做的 kiping 裝飾房子 | https://ricetoday.irri.org/kiping-the-faith/ |
+| 滾起司大賽 | 180 公尺的山坡，3 到 4 公斤的起司，至少兩百年 | https://en.wikipedia.org/wiki/Cooper%27s_Hill_Cheese-Rolling_and_Wake |
+| 南極點 | 一星期兩次、一次兩分鐘的洗澡 | https://www.scientificamerican.com/blog/observations/the-last-good-gig-a-summer-at-the-south-pole/ |
+| 南極點 | 海拔 2,835 公尺；站體跟著冰一年移動約 10 公尺 | https://www.nsf.gov/news/special_reports/livingsouthpole/ |
+| 冰屋 | 外面零下 45 度，裡面靠體溫可到零下 7 到 16 度 | https://en.wikipedia.org/wiki/Igloo |
+| 冰屋 | 因紐特人現在住一般的房子；龐德因萊特的長者教大家蓋，要三、四十塊雪磚 | https://www.rcinet.ca/eye-on-the-arctic/2018/05/10/igloo-canada-nunavut-arctic-sirmilik/ |
+
+## 基本款 42 站（v11）
+
+票價、展期、遊客人數這種會過期的數字都沒有寫。
+
+| 地方 | 內容 | 來源 |
+|---|---|---|
+| 尼加拉瀑布 | 1969 年關掉美國那一側，河床上有數不清的硬幣 | https://ca.news.yahoo.com/heres-niagara-falls-looked-turned-171241137.html |
+| 自由女神 | 普立茲募款，超過十二萬人捐錢，多半不到一美元 | https://home.nps.gov/stli/learn/historyculture/pulitzer-in-depth.htm |
+| 自由女神 | 銅皮 2.37 公釐厚，約兩枚一分錢 | https://home.nps.gov/stli/learn/historyculture/history-continued.htm |
+| 老忠實噴泉 | 平均約 92 分鐘一次，預測誤差 10 分鐘 | https://www.nps.gov/yell/learn/nature/geyseractivity.htm |
+| 加拉巴哥 | 弗羅里亞納島的木桶郵局，自己送信 | https://www.nationalgeographic.com/travel/article/galapagos-post-office-bay |
+| 許願池 | 一年超過一百萬歐元，交給慈善團體；水裡撿過眼鏡和假牙 | https://www.wantedinrome.com/news/what-does-rome-do-with-all-the-trevi-fountain-coins.html |
+| 龐貝 | 牆上那句抱怨塗鴉太多的塗鴉 | https://digi.ub.uni-heidelberg.de/diglit/mau1899/0564 |
+| 大笨鐘 | 一枚舊便士，一天差 0.4 秒 | https://webtest.parliament.uk/business/news/news-by-year/2015/august/great-clock-adjustments |
+| 巨石陣 | 1915 年拍賣，6,600 英鎊，本來要買椅子 | https://www.english-heritage.org.uk/about/search-news/stonehenge-sold-100-years-ago/ |
+| 新天鵝堡 | 住了 172 天，七個星期後開放；有自來水、暖氣、電話 | https://www.munich.travel/en/pois/lakes-mountains/neuschwanstein-castle |
+| 曼谷臥佛寺 | 46 公尺，108 個銅缽，腳底 108 格圖案 | https://www.inyourpocket.com/bangkok/wat-pho_175804v |
+| 樂山大佛 | 71 公尺，713 到 803 年，腳背坐得下一百人，有排水溝 | https://en.wikipedia.org/wiki/Leshan_Giant_Buddha |
+| 鎌倉大佛 | 11.3 公尺；大殿毀於 1334、1369 年颱風和 1498 年地震 | https://kotoku-in.jp/en/about.html |
+| 婆羅浮屠 | 2003 年照浮雕造船，開到迦納 | https://en.wikipedia.org/wiki/Samudra_Raksa |
+| 八卦山大佛 | 1961 年完成，內部六層，頂層看得到彰化 | https://www.thenewslens.com/article/160801 |
+| 伏見稻荷大社 | 鳥居是大家捐的，背面刻名字和日期 | https://www.japan-guide.com/e/e3915.html |
+| 米爾福德峽灣 | 一年約 182 天下雨，雨後出現很多臨時的瀑布 | https://www.milford-sound.co.nz/about/milford-sound-weather |
+
+里約基督像和好萊塢標誌可能還有權利問題，所以插圖沒有照著畫：前者畫的是遊戲的皮箱在山頂張開雙手，後者只畫一個字母 H。
 
 這些是當時公開的價格，遊戲裡的捐款是假的，不會真的送出去。想真的捐，請直接到各機構的網站。
 路上小事的金額是為了好笑寫的，不是查來的行情。
 
-其他站點的冷知識是一般常識性的資料，沒有逐條附來源。
+其他站點的冷知識，包括每一站的第二個故事，是一般常識性的資料，沒有逐條附來源。
+
+## 美食（v12）
+
+起源有好幾種說法的，遊戲裡寫「據說」、「傳說」或「有一種說法」。每道菜的價錢是為了遊戲寫的整數，不是行情。下面是有年份、法規或數字的那幾道。
+
+| 菜 | 內容 | 來源 |
+|---|---|---|
+| 咖哩香腸 | 1949 年 9 月 4 日，柏林的 Herta Heuwer | https://www.dpma.de/english/our_office/publications/background/food-drink/spirit-currywurst/index.html |
+| 辣椒螃蟹 | 1950 年代中期，從一台小推車開始賣 | https://eresources.nlb.gov.sg/infopedia/articles/SIP_1112_2011-06-17.html |
+| 夾心玉米餅 | 全國夾心玉米餅日是 11 月第二個星期日 | https://en.wikipedia.org/wiki/Pupusa |
+| 香料烤餅 | 考試當天吃 za’atar 的說法 | https://www.npr.org/blogs/thesalt/2013/06/11/190672515/zaatar-a-spice-mix-with-biblical-roots-and-brain-food-reputation |
+| 起司船麵包 | 起司麵包指數 | https://iset-pi.ge/en/indexes/1-khachapuri-index |
+| 阿瑞巴玉米餅 | reina pepiada 和 1955 年的世界小姐 | https://en.wikipedia.org/wiki/Susana_Duijm |
+| 阿達納烤肉串 | 註冊保護，肉要用大彎刀手剁 | https://en.wikipedia.org/wiki/Adana_kebab%C4%B1 |
+| 維也納炸肉排 | 奧地利規定這個名字只能用小牛肉 | https://en.wikipedia.org/wiki/Wiener_schnitzel |
+| 土耳其小餃子 | 一匙裝得下四十顆 | https://goturkiye.com/blog/turkish-manti |
+| 香蕉葉飯 | 葉子往自己的方向對摺 | https://www.sbs.com.au/food/article/the-magic-of-banana-leaf-rice/xo6rxpqss |
+| 香蕉葉飯 | 喀拉拉邦的方向相反 | https://www.onmanorama.com/food/features/2024/09/16/which-way-to-fold-banana-leaves-after-finishing-ameal-or-sadya.html |
+| 旋轉烤肉塔可 | 黎巴嫩移民帶到墨西哥 | https://en.wikipedia.org/wiki/Al_pastor |
+| 奶油雞 | 德里兩家餐廳的官司 | https://www.cbsnews.com/news/butter-chicken-inventor-recipe-india-restaurants-court-battle |
+| 兔子麵包 | 德班的印度移民 | https://www.csmonitor.com/World/Africa/2019/0618/Bunny-chow-South-African-history-in-a-loaf-of-bread |
+| 餵一口燉肉 | gursha 的意思 | https://blackrestaurantweeks.com/?p=54713 |
+| 鯡魚罐頭 | 罐頭鼓起來，要放進水裡開 | https://atlasobscura.com/foods/surstromming-swedish-fermented-fish |
+| 海關的米格魯 | 聞到食物會坐下來 | https://www.cbp.gov/newsroom/local-media-release/cbp-beagle-isn-t-your-typical-canine |
