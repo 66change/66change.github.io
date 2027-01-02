@@ -36,7 +36,7 @@ const room = () => {
   const all = things().filter(t => !t.o.in), zone = k => all.filter(t => t.spot === k), loo = zone('floor');
   return `<div class="room ${all.length > 24 ? 'many' : ''}">${['wall', 'key', 'shelf', 'fridge'].map(k => { const a = zone(k); return `<section class="z-${k}">${label(k, a.length)}<div class="hold">${onShow(a).map(piece).join('') || `<p class="nil">${ROOMS[k][2]}</p>`}</div>${k === 'shelf' ? loo.map(t => `<button class="stand" type="button" data-k="${t.key}" aria-label="${t.name}">${svg(t.art)}</button>`).join('') : ''}</section>`; }).join('')}<div class="floor"></div></div>`;
 };
-const iou = () => S.debt > 0 ? `<div class="iou"><em>欠</em><p><b>${money(S.debt, S.cur)}</b>${hand() > 0 ? '<button class="btn mini" type="button" data-do="repay">還錢</button>' : ''}<span>${para(`零頭銀行借的，每繞一圈加 5%${S.bill ? `，這次加了 ${money(S.bill, S.cur)}` : ''}。`)}</span></p>${hand() > 0 ? '' : `<span class="tip">${para('手上沒有錢。點一樣置產，可以賣掉。')}</span>`}</div>` : '';
+const iou = () => S.debt > 0 ? `<div class="iou"><em>欠</em><p><b>${money(S.debt, S.cur)}</b>${hand() > 0 ? '<button class="btn mini" type="button" data-do="repay">還錢</button>' : ''}${sellable().length ? '<button class="btn mini quiet" type="button" data-do="sell">賣東西還債</button>' : ''}<span>${S.bill ? two('每繞一圈，利息加 5%。', `這次加了 ${money(S.bill, S.cur)}。`) : para('每繞一圈，利息加 5%。')}</span></p>${hand() > 0 || sellable().length ? '' : `<span class="tip">${para('現在沒有東西可以賣，先欠著也能玩。')}</span>`}</div>` : '';
 const caseBar = (text = '') => {
   const n = luggage().length, out = trip();
   return `<div class="case ${n ? 'full' : ''} ${n || out ? 'stick' : ''}"><button class="grip" type="button" data-do="next" ${n ? '' : 'disabled'} aria-label="${n ? `打開行李，還有 ${n} 樣` : '行李箱空了'}">${svg('token')}${n ? `<i>${n}</i>` : ''}</button>
@@ -74,6 +74,7 @@ $('#home').addEventListener('click', async e => {
   if (go === 'next') { moving = true; await unpack(); moving = false; const g = $('#home .grip:not(:disabled)'); if (g) g.focus({ preventScroll: true }); return; }
   if (go === 'all') { moving = true; while (!$('#home').hidden && await unpack(true)) await wait(60); moving = false; return; }
   if (go === 'repay') { const n = repay(); Sound.play('pay'); return house(S.debt ? `還了 ${money(n)}，還欠一點。` : '還清了。零頭銀行有點捨不得你。'); }
+  if (go === 'sell') { await sellOff(); return house(); }
   if (go === 'odd') return passbook();
   if (go === 'out') { const o = trip(); location.hash = '#board'; if (o) o.click(); return; }
   if (b.dataset.list) { Sound.play('tap'); opened = opened === b.dataset.list ? '' : b.dataset.list; const y = scrollY; house(); scrollTo(0, y); return $(`#home [data-list="${b.dataset.list}"]`).focus({ preventScroll: true }); }

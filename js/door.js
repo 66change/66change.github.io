@@ -6,19 +6,20 @@ const Door = (() => {
   /* 輸送帶上的行李：隨機六個地方、五道菜，排兩次，接起來才不會斷 */
   const load = () => { const a = shuffle([...shuffle(BASICS).slice(0, 6), ...shuffle(MENU).slice(0, 5)]).map(id => `<span class="lug">${svg(id)}<em>${PLACES[id] ? PLACES[id].spot : DISH[id][1]}</em></span>`).join(''); $('.run', box).innerHTML = a + a; };
   /* 手機開了「減少動態效果」、又還沒選過的人，才會看到這張公告 */
-  const notice = () => { const n = $('.notice', box); n.hidden = !(CALM.asked && !CALM.pick); if (!n.hidden) n.innerHTML = `<h2>輸送帶停了</h2><p>${para(`你的${matchMedia('(pointer: coarse)').matches ? '手機' : '電腦'}開了「減少動態效果」，要求大家端莊。所以骰子不敢翻，鈔票不敢飛，彩帶也請假了。`)}</p><div class="acts"><button class="btn mini" type="button" data-fx="on">叫回來上班</button><button class="btn mini quiet" type="button" data-fx="off">讓它們放假</button></div>`; };
-  const fx = () => { const b = $('.fx', box); b.setAttribute('aria-checked', !CALM.matches); $('b', b).textContent = CALM.matches ? '放假中' : '上班中'; };
+  const notice = () => { const n = $('.notice', box); n.hidden = !(CALM.asked && !CALM.pick); if (!n.hidden) n.innerHTML = `<h2>輸送帶停了</h2><p>${para(`你的${matchMedia('(pointer: coarse)').matches ? '手機' : '電腦'}開了「減少動態效果」。骰子和鈔票都請假了。`)}</p><div class="acts"><button class="btn mini" type="button" data-fx="on">叫回來上班</button><button class="btn mini quiet" type="button" data-fx="off">讓它們放假</button></div>`; };
+  const fx = () => { const b = $('.move', box), v = $('.talk', box); b.setAttribute('aria-checked', !CALM.matches); $('b', b).textContent = CALM.matches ? '放假中' : '上班中'; v.setAttribute('aria-checked', Voice.on); $('b', v).textContent = Voice.on ? '說話中' : '安靜中'; };
   const shift = v => { CALM.set(v); Sound.play(v === 'on' ? 'belt' : 'tap'); fx(); notice(); if (v === 'on') $('.sit', box).animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-4deg)' }, { transform: 'none' }, { transform: 'translateY(-4px) rotate(2deg)' }, { transform: 'none' }], { duration: 620, easing: 'ease-out' }); };
   const open = () => { gates(); load(); fx(); notice(); box.hidden = false; rest.forEach(e => { e.inert = true; }); document.documentElement.classList.add('at-door'); };
   const shut = async () => {
     if (!CALM.matches) await ended(box.animate([{ transform: 'none' }, { transform: 'translateY(-103%)' }], { duration: 560, easing: 'cubic-bezier(.6,0,.3,1)' }), 560);
     box.hidden = true; rest.forEach(e => { e.inert = false; }); document.documentElement.classList.remove('at-door');
   };
-  /* 前一位住戶留下來的信，只看一次 */
+  /* 出發以前的信：新開始的人都會看到一次。重新玩的人多拿 5 元 */
   const letter = () => {
-    const p = S.past, d = $('#recall'); if (!p || p.read) return; p.read = 1; S.flow += 5; save();
-    d.innerHTML = `<div><div class="pic">${svg('letter')}</div><div class="tx">${head('Dear Next Tenant', '前任住戶留下的信')}<p class="story">${para(`我蓋了 ${p.stamps} 個章就搬走了。${p.debt ? `如果有一位戴眼鏡的先生來找人，請說你不認識我。我大概欠他 ${yuan(p.debt)}。` : `牆上有 ${p.free} 個釘子的洞，不是我弄的。`}`)}</p><p class="story">${para('冰箱裡的布丁不要吃，是我的。桌上有 5 元，不用找了。')}</p><div class="acts"><button class="btn" type="button" data-x>收下 5 元</button></div></div></div>`;
-    Sound.play('note'); d.showModal(); snug(d);
+    const p = S.past, back = p && !p.read, d = $('#recall'); if (S.read || played()) return; S.read = 1; if (back) { p.read = 1; S.flow += 5; } save();
+    d.innerHTML = `<div class="mail ${CALM.matches ? '' : 'out'}"><div class="leaflet"><h2>出發以前</h2><p class="en" lang="en">Before You Go</p><div class="rule">${['你有 100 元，和富翁的派頭。', '擲骰子環遊世界，蓋滿 120 個章。', '錢不夠，零頭銀行會借你。', ...(back ? ['歡迎回來。這次多給你 5 元。'] : [])].map(t => `<p>${lines(t)}</p>`).join('')}<p class="by">你的皮箱${svg('token')}</p></div></div>
+      <div class="env"><svg viewBox="0 0 500 128" preserveAspectRatio="none" aria-hidden="true"><path class="e1" d="M1 1 250 62 499 1v126H1z"/><path class="e2" d="M1 127 196 49M499 127 304 49"/></svg><button class="btn" type="button" data-x>出發</button><div class="post" aria-hidden="true">${POST}</div></div></div>`;
+    Sound.play('note'); d.classList.add('mailed'); d.addEventListener('close', () => { d.classList.remove('mailed'); if (started) showWorth(); }, { once: true }); d.showModal();
   };
   /* 重新玩：零頭銀行的行員會先攔住你 */
   const leave = () => {
@@ -34,7 +35,7 @@ const Door = (() => {
   const gone = () => { location.hash = ''; location.reload(); };
   box.addEventListener('click', async e => {
     const f = e.target.closest('[data-fx]'), go = e.target.closest('[data-go]');
-    if (f) return shift(f.dataset.fx); if (e.target.closest('.fx')) return shift(CALM.matches ? 'on' : 'off'); if (!go) return;
+    if (f) return shift(f.dataset.fx); if (e.target.closest('.talk')) { Voice.set(!Voice.on); Sound.play('tap'); return fx(); } if (e.target.closest('.move')) return shift(CALM.matches ? 'on' : 'off'); if (!go) return;
     if (go.dataset.go === 'over') return leave();
     Sound.play('stamp'); if (!started && played()) begin(); if (location.hash && location.hash !== '#board') location.hash = '#board'; await shut(); seat(); if (started) showWorth(); $('#roll').focus({ preventScroll: true }); letter();
   });

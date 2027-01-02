@@ -18,6 +18,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 
 /* 長句排滿一整行才換行；數字和單位不分開，最後三個字連同後面的標點綁在一起，不會有一個字自己掉到下一行 */
 const para = t => {
+  if (t[0] === '<') return t; /* 已經排好的 */
   t = t.replace(/(\d) (?=[\u4e00-\u9fff])/g, '$1\u00a0').replace(/([\u4e00-\u9fff]) (?=[A-Z$€£¥\d-])/g, '$1\u00a0'); if (t.length < 9) return `<span class="nb">${t}</span>`;
   const at = t.search(/(?:[\u4e00-\u9fff\w][^\u4e00-\u9fff\w]*){3}$/), k = at < 1 || t.length - at > 9 ? t.length - 3 : at;
   return `${t.slice(0, k)}<span class="nb">${t.slice(k)}</span>`;
