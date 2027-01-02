@@ -1,27 +1,22 @@
-/* 旁白：遇到情況才提醒一句，每句最多說兩次，做過就不再提。嫌吵可以請它安靜，歡迎畫面有開關 */
-const VOICE = 'keep-the-change.voice';
-const TALE = {
+/* 小提醒：遇到情況才出現，一種只提醒一次，做過的事就不提醒。重新玩也記得 */
+const TIPS = {
   bag: '紀念品在皮箱裡，回家可以拿出來擺。',
   home: '行李可以現在打開，也可以揹著繼續玩。',
-  owe: '可以先欠著。房地產跟有價值的也都可以拿出來賣哦。',
-  bye: '好，我不說了。想我的話，歡迎畫面有開關。'
+  owe: '可以先欠著。房地產跟有價值的也都可以拿出來賣哦。'
 };
-const Voice = {
-  on: (() => { try { return localStorage.getItem(VOICE) !== 'off'; } catch (e) { return true; } })(),
-  set(v) { this.on = v; try { localStorage.setItem(VOICE, v ? 'on' : 'off'); } catch (e) { /* 記不住就只有這一次 */ } },
-  /* 已經會了：拿出來擺過、賣過東西、還過錢 */
-  knows: k => k === 'owe' ? S.told.owe[0] > 8 || owns().some(t => t.o.sold) : things().some(t => !t.o.in),
-  strip: t => `<b>旁白</b><p>${t.split(/(?<=[。，])/).map(s => `<span class="sen">${para(s)}</span>`).join('')}</p>`,
-  /* 要說就給一條，不說就是空的。同一圈只說一次 */
-  tell(k) {
-    const [n, lap] = S.told[k]; if (!this.on || n > 1 || (n && lap === S.laps) || this.knows(k)) return '';
-    S.told[k] = [n + 1, S.laps]; save();
-    return `<div class="voice" role="status">${this.strip(TALE[k])}<button type="button" data-hush>旁白，請安靜</button></div>`;
+const BULB = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="g" d="M20 7a10.5 10.5 0 0 0-6 19.1c1.5 1.1 2 2.3 2 3.9h8c0-1.6.5-2.8 2-3.9A10.5 10.5 0 0 0 20 7z"/><path d="M16.5 34h7M17 20.5l3 2.5 3-2.5M20 23v7M20 1.5v2.5M5 17H2.5M37.5 17H35M8.5 6l1.8 1.8M31.5 6l-1.8 1.8"/></svg>';
+const Hint = {
+  /* 已經提醒過，或是已經會了：拿出來擺過、賣過東西、還過錢 */
+  done: k => S.told[k] || (k === 'owe' ? owns().some(t => t.o.sold) : things().some(t => !t.o.in)) ? 1 : 0,
+  all() { return Object.fromEntries(Object.keys(TIPS).map(k => [k, this.done(k)])); },
+  give(k) {
+    if (this.done(k)) return ''; S.told[k] = 1; save();
+    return `<div class="hint" role="status">${BULB}<p>${TIPS[k].split(/(?<=[。，])/).map(s => `<span class="sen">${para(s)}</span>`).join('')}</p><button type="button" data-shoo aria-label="關掉提醒"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div>`;
   }
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-hush]'); if (!b) return; const v = b.closest('.voice'); Voice.set(false); Sound.play('tap'); v.innerHTML = Voice.strip(TALE.bye);
-  const next = $('.acts .btn:not(:disabled)', v.parentElement); if (next) next.focus({ preventScroll: true });
+  const b = e.target.closest('[data-shoo]'); if (!b) return; const h = b.closest('.hint'), next = $('.acts .btn:not(:disabled)', h.parentElement);
+  Sound.play('tap'); h.hidden = true; if (next) next.focus({ preventScroll: true });
 });
 
 /* 賣東西還債：能賣的都列出來，賣掉的錢直接拿去還，多的放在手上 */

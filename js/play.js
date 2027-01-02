@@ -7,7 +7,7 @@ const FOLK = { ...Object.fromEntries(Object.keys(KIN).map(k => ['kin' + k, ['Fam
 
 /* ── 存檔：只存在這台裝置的瀏覽器裡。第一版存的印章和家當都還讀得到 ── */
 const KEY = 'keep-the-change.v1';
-const fresh = () => ({ v: 1, pos: 0, board: [], stamps: {}, tick: {}, loot: [], laps: 0, trip: 0, shown: {}, cur: 'TWD', sound: true, done: false, buys: [], debt: 0, flow: 0, bill: 0, share: 0, book: 1, decks: {}, set: [], tips: [], kept: 0, coins: 0, met: [], past: null, ate: {}, smug: [], kin: [], slips: [], odd: 0, oddN: 0, settled: 0, read: 0, told: { bag: [0, 0], home: [0, 0], owe: [0, 0] } });
+const fresh = () => ({ v: 1, pos: 0, board: [], stamps: {}, tick: {}, loot: [], laps: 0, trip: 0, shown: {}, cur: 'TWD', sound: true, done: false, buys: [], debt: 0, flow: 0, bill: 0, share: 0, book: 1, decks: {}, set: [], tips: [], kept: 0, coins: 0, met: [], past: null, ate: {}, smug: [], kin: [], slips: [], odd: 0, oddN: 0, settled: 0, read: 0, told: { bag: 0, home: 0, owe: 0 } });
 /* 一本護照 120 個章，從所有景點裡挑。沒去過的先，然後是還有第二個故事的，都聽過的排最後。
    第一本一定有全部的基本款，還有蒙古奶茶、瑞士的銀行、杜拜、咖啡和企鵝。已經蓋過章的、還在棋盤上的會留著 */
 const PAGE = 120, STARS = ['mn', 'ch', 'ae', 'et', 'aq'];
@@ -24,7 +24,7 @@ const S = (() => {
     const o = JSON.parse(localStorage.getItem(KEY));
     if (o && o.v === 1) {
       for (const k in o.tick || {}) if (o.tick[k] === '虛胖') o.tick[k] = '沒賺到'; /* 這個章以前叫虛胖 */
-      if (o.read) s.read = 1; if (o.told) for (const k in s.told) if (Array.isArray(o.told[k]) && o.told[k].length === 2 && o.told[k].every(Number.isInteger)) s.told[k] = o.told[k];
+      if (o.read) s.read = 1; if (o.told) for (const k in s.told) s.told[k] = [].concat(o.told[k])[0] > 0 ? 1 : 0;
       if (Array.isArray(o.board) && o.board.length === SIZE && o.board[0] === 'home' && o.board.filter(b => b === 'lotto').length < 2 && o.board.slice(1).every(b => STOPS.includes(b) || DISH[b] || (SPECIAL[b] && b !== 'home'))) { s.board = o.board; s.pos = Number.isInteger(o.pos) && o.pos >= 0 && o.pos < SIZE ? o.pos : 0; }
       if (!o.book && !s.board.some(b => PLACES[b] && !(o.stamps && o.stamps[b]))) { s.board = []; s.pos = 0; } /* 以前只有 63 站，蓋滿的人直接換一盤新景點 */
       for (const k of [...Object.keys(SCENE), 'bag', 'home', 'haul', 'hi', 'sell', 'give', 'keep', 'wait', 'back', 'till', 'next', 'enough', 'beagle']) if (o.decks && Array.isArray(o.decks[k])) s.decks[k] = o.decks[k].filter(Number.isInteger);
@@ -190,7 +190,7 @@ const reveal = async (id, r) => {
   const st = $('.prize strong', card);
   if (r.cash || r.paid) { const put = v => (twd > 0 ? '+' : '') + money(v); st.textContent = put(twd); const room = $('.prize', card).clientWidth; if (st.scrollWidth > room) st.style.fontSize = Math.floor(62 * room / st.scrollWidth) + 'px'; snug(card); countUp(st, twd, put); }
   await ask();
-  const first = !stamped(id); S.stamps[id] = S.stamps[id] || today(); S.tick[id] = r.tick || pick(KIND[r.kind === 'good' ? 'free' : r.kind].tick); S.loot.push({ id, kind: r.kind === 'good' ? 'free' : r.kind, gift: r.gift, in: 1, lap: S.laps, ...(r.two && { two: 1 }), ...(r.cash && { cash: r.cash }), ...(r.worth && { worth: r.worth }), ...(r.spot && { spot: r.spot }), ...(r.hide && { hide: 1 }) }); const lent = settle(); save(); if (lent) $('.acts', card).insertAdjacentHTML('beforebegin', `<p class="left owe">${para(loan(lent))}</p>`); const aside = lent || (r.paid && S.debt) ? Voice.tell('owe') : luggage().length ? Voice.tell('bag') : ''; if (aside) $('.txt', card).insertAdjacentHTML('beforeend', aside); if (lent || aside) snug(card);
+  const first = !stamped(id); S.stamps[id] = S.stamps[id] || today(); S.tick[id] = r.tick || pick(KIND[r.kind === 'good' ? 'free' : r.kind].tick); S.loot.push({ id, kind: r.kind === 'good' ? 'free' : r.kind, gift: r.gift, in: 1, lap: S.laps, ...(r.two && { two: 1 }), ...(r.cash && { cash: r.cash }), ...(r.worth && { worth: r.worth }), ...(r.spot && { spot: r.spot }), ...(r.hide && { hide: 1 }) }); const lent = settle(); save(); if (lent) $('.acts', card).insertAdjacentHTML('beforebegin', `<p class="left owe">${para(loan(lent))}</p>`); const aside = lent || (r.paid && S.debt) ? Hint.give('owe') : luggage().length ? Hint.give('bag') : ''; if (aside) $('.txt', card).insertAdjacentHTML('beforeend', aside); if (lent || aside) snug(card);
   const b = $('.btn', card); b.disabled = true; $('.slip', card).scrollIntoView({ block: 'nearest' }); await press($('.slip', card), id, r.art); b.disabled = false; b.textContent = '繼續走'; b.focus({ preventScroll: true });
   await ask(); const d = dealAt(id, !first); if (d) await offer(d); close(); Party.clear(); paint(S.pos); if (!$('#board').hidden) showWorth(before, true);
   const full = first && stampCount() === S.set.length && !S.done; if (!d && !full) { await wait(260); await after(id); }
@@ -274,7 +274,7 @@ const street = async at => {
   const list = ROAD.filter(r => r.at === at); let r = draw(at, list); for (let i = 0; i < 40 && r.need && !mine(r.need); i++) r = draw(at, list);
   if (r.who) return change(r, -r.cash, at, head(SCENE[at][0], SCENE[at][1]));
   const before = wealth(); S.flow += r.cash; const lent = settle(); save(); Sound.play(r.cash < 0 ? 'pay' : r.cash ? 'rich' : 'free');
-  open(frame(svg(r.need ? (DEALS[r.need] ? DEALS[r.need].art : 'ae') : at), `${head(SCENE[at][0], SCENE[at][1])}<p class="story">${para(r.t)}</p>${r.cash ? `<div class="cost"><strong>${r.cash > 0 ? '+' : ''}${money(r.cash)}</strong></div>` : ''}${lent ? `<p class="left owe">${para(loan(lent))}</p>` : ''}<div class="acts">${btn(r.btn)}</div>${lent ? Voice.tell('owe') : ''}`), 'deal');
+  open(frame(svg(r.need ? (DEALS[r.need] ? DEALS[r.need].art : 'ae') : at), `${head(SCENE[at][0], SCENE[at][1])}<p class="story">${para(r.t)}</p>${r.cash ? `<div class="cost"><strong>${r.cash > 0 ? '+' : ''}${money(r.cash)}</strong></div>` : ''}${lent ? `<p class="left owe">${para(loan(lent))}</p>` : ''}<div class="acts">${btn(r.btn)}</div>${lent ? Hint.give('owe') : ''}`), 'deal');
   await ask(); close(); if (!$('#board').hidden) showWorth(before, true);
 };
 

@@ -2,10 +2,10 @@
    70 象牙與玉子（暖黃）、20 青磁（薄荷）、10 珊瑚。墨線用銅鏽，不用黑也不用深藍。
    珊瑚只給三樣東西：你（皮箱和目前的格子）、可以按的、蓋下去的章。
    欠的錢用露草（冷一點的那個），其他地方都不用。 */
-@font-face { font-family: Gothic; src: url(fonts/LeagueGothic.woff2?v=16) format('woff2'); font-display: swap; }
-@font-face { font-family: Song; src: url(fonts/NotoSerifTC-Black.woff2?v=16) format('woff2'); font-weight: 900; font-display: swap; }
-@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Regular.woff2?v=16) format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Bold.woff2?v=16) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Gothic; src: url(fonts/LeagueGothic.woff2?v=17) format('woff2'); font-display: swap; }
+@font-face { font-family: Song; src: url(fonts/NotoSerifTC-Black.woff2?v=17) format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Regular.woff2?v=17) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Bold.woff2?v=17) format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
   --ivory: #FBF4E1; --white: #FFFDF6; --butter: #FADD92; --mint: #8CC6B4; --sea: #C9E5DA; --coral: #E0655D; --rose: #F5B9AD; --peach: #F9E1D3; --stamp: #BF4A48; --ink: #24504D; --leaf: #2F7D74; --soft: #4C6B68; --owe: #41639A;

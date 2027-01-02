@@ -1,10 +1,10 @@
-/* 旁白：像電影字幕，在卡片最下面 */
-.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 9px 14px 9px 10px; background: var(--ink); color: var(--white); } .voice b { flex: none; padding: 2px 7px 3px; background: var(--butter); color: var(--ink); font: 900 16px/1.3 Song, serif; } .voice p { flex: 1 1 230px; font-size: 16px; line-height: 1.5; text-wrap: wrap; } .voice button { margin-left: auto; min-height: 34px; padding: 0 2px; color: var(--white); font: 400 15px/1 Hei, sans-serif; text-decoration: underline; text-underline-offset: 4px; }
-.won .voice { color: var(--white); } .voice :focus-visible { outline-color: var(--butter); }
-@media (max-width: 480px) { .voice { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; padding: 7px 8px 8px; } .voice p { grid-area: 2 / 1 / 3 / 3; letter-spacing: 0; line-height: 1.45; } .voice button { justify-self: end; min-height: 28px; } .txt .voice { margin-bottom: 10px; } }
-/* 矮的手機：旁白說話的時候，圖先讓位，冷知識一個字都不少 */
-@media (max-width: 480px) and (max-height: 760px) { .won .pic:has(+ .txt > .voice) { display: none; } }
-@media (max-width: 480px) and (max-height: 700px) { .pic:has(+ .txt > .voice), .pic:has(+ .txt > .bill) { display: none; } }
+/* 小提醒：一顆燈泡、一句話、一個叉 */
+.hint { display: grid; grid-template-columns: 46px minmax(0, 1fr) 44px; align-items: stretch; background: var(--white); color: var(--ink); border: var(--line); } .hint[hidden] { display: none; } .hint > svg { align-self: stretch; width: 46px; height: 100%; padding: 5px; background: var(--butter); border-right: 2px dashed var(--ink); fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .hint .g { fill: var(--white); }
+.hint p { align-self: center; padding: 7px 0 8px 12px; font-size: 16px; line-height: 1.5; letter-spacing: 0; text-wrap: wrap; } .hint button { display: grid; place-items: center; min-height: 44px; color: var(--ink); } .hint button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.won .hint { color: var(--ink); } @media (max-aspect-ratio: 11/10) { .txt .hint { margin-bottom: 12px; } }
+/* 矮的手機：有提醒的時候，圖先讓位，冷知識一個字都不少 */
+@media (max-width: 480px) and (max-height: 760px) { .won .pic:has(+ .txt > .hint) { display: none; } }
+@media (max-width: 480px) and (max-height: 700px) { .pic:has(+ .txt > .hint), .pic:has(+ .txt > .bill) { display: none; } }
 /* 借款那一句：手機兩行，平板和桌機照舊 */
 .two > span { display: inline-block; } .left .two, .iou .two { display: inline; } @media (max-width: 480px) { .two > span { display: block; } .prize > span:has(.two) { flex-basis: 100%; } }
 /* 行善：愛心 */
@@ -14,18 +14,25 @@
 /* 賣東西還債 */
 #recall > .sale { display: block; } .still { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 14px; border: 2px dashed var(--owe); border-radius: 9px; color: var(--owe); font: 700 17px/1.5 Hei, sans-serif; } .still b { font: 400 34px/1.1 Gothic, sans-serif; }
 .goods { list-style: none; margin: 0; padding: 0; border-top: var(--line); } .goods li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--mint); } .goods i { flex: none; width: 52px; height: 52px; } .goods .art { width: 100%; height: 100%; } .goods li > span { flex: 1; display: grid; } .goods b { font: 700 17px/1.4 Hei, sans-serif; } .goods small { font-size: 16px; line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: var(--leaf); } .goods .btn { flex: none; }
-@media (max-aspect-ratio: 11/10) { .txt .voice { margin-bottom: 12px; } }
 @media (max-width: 480px) { .goods .btn.mini { padding: 0 13px; font-size: 16px; } .goods .btn.mini::before { display: none; } .goods li { gap: 9px; } .goods i { width: 44px; height: 44px; } .goods b { font-size: 16px; } }
 /* 出發以前：真的信紙，從信封裡抽出來 */
 #recall.mailed { width: min(540px, calc(100vw - 32px)); border: 0; outline: 0; background: none; overflow: visible; max-height: none; } #recall.mailed > .mail { display: block; padding: 0; }
 .leaflet { position: relative; margin: 0 14px; padding: 26px clamp(20px, 6vw, 40px) 84px; background: var(--white) var(--grain); border: var(--line); border-bottom: 0; rotate: -1.2deg; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); } .leaflet::after { content: ''; position: absolute; right: -2px; top: -2px; width: 36px; height: 36px; background: var(--sea); border: var(--line); clip-path: polygon(0 0, 100% 100%, 0 100%); } .leaflet::before { content: ''; position: absolute; left: 0; right: 0; top: 56%; border-top: 1px solid rgb(36 80 77 / .16); }
-.leaflet h2 { font: 900 clamp(34px, 9vw, 46px)/1.15 Song, serif; letter-spacing: .04em; } .leaflet .en { font: 400 24px/1.3 Gothic, sans-serif; letter-spacing: .04em; } .rule { margin-top: 10px; background: repeating-linear-gradient(transparent 0 42px, var(--mint) 42px 43.5px); font: 900 clamp(17.5px, 4.85vw, 22px)/43.5px Song, serif; letter-spacing: 0; } .rule p { min-height: 43.5px; text-wrap: wrap; }
+.leaflet h2 { font: 900 clamp(34px, 9vw, 46px)/1.15 Song, serif; letter-spacing: .04em; } .leaflet .en { font: 400 24px/1.3 Gothic, sans-serif; letter-spacing: .04em; } .rule { margin-top: 10px; --l: 43.5px; background: repeating-linear-gradient(transparent 0 calc(var(--l) - 1.5px), var(--mint) calc(var(--l) - 1.5px) var(--l)); font: 900 clamp(17.5px, 4.85vw, 22px)/var(--l) Song, serif; letter-spacing: 0; } .rule p { min-height: var(--l); text-wrap: wrap; }
 .leaflet .by { display: flex; align-items: center; justify-content: flex-end; gap: 6px; } .leaflet .by .art { width: 50px; height: 50px; margin: -8px 0 0; rotate: 6deg; }
-.env { position: relative; margin-top: -62px; min-height: 128px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 34px clamp(18px, 5vw, 34px) 20px; } .env > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .env .e1 { fill: var(--mint); stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; } .env .e2 { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; } .env .btn { position: relative; } .post { position: relative; flex: none; width: 108px; height: 74px; } .post svg { width: 100%; height: 100%; overflow: visible; }
+.env { position: relative; margin-top: -62px; min-height: 128px; display: flex; align-items: center; justify-content: center; padding: 42px 20px 16px; } .env > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .env .e1 { fill: var(--mint); stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; } .env .e2 { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; } .env .btn { position: relative; } .post { position: absolute; right: clamp(14px, 5vw, 34px); top: 36px; width: clamp(96px, 27vw, 128px); aspect-ratio: 108 / 74; rotate: 3deg; } .post svg { width: 100%; height: 100%; overflow: visible; }
 .mail.out .leaflet { animation: slide .62s cubic-bezier(.2,.8,.3,1) backwards; } @keyframes slide { from { transform: translateY(150px); } }
-/* 歡迎畫面：兩個開關排在一起 */
+/* 歡迎畫面：特效開關 */
 .sws { position: absolute; z-index: 2; right: clamp(14px, 2vw, 32px); bottom: 0; display: flex; gap: clamp(14px, 3vw, 34px); } .sws .fx { position: static; } @media (max-width: 480px) { .sws .fx { gap: 7px; font-size: 15px; } .sws .fx i { width: 42px; } .sws .fx[aria-checked=true] i::after { translate: 18px 0; } }
 /* 手機橫放：公告貼在右邊的畫面上，不蓋出發按鈕，也不蓋下面的開關 */
 @media (min-aspect-ratio: 11/10) and (max-height: 480px) { #door .notice:not([hidden]) { display: block; justify-self: end; width: min(334px, 47vw); margin: 0 14px 44px 0; padding: 14px 18px 14px; rotate: 1deg; } #door .notice p { font-size: 16px; line-height: 1.5; } #door .notice .acts { flex-direction: row; gap: 10px; margin-top: 10px; } #door .notice .btn { flex: 1 1 auto; justify-content: center; padding: 0 10px 0 30px; font-size: 16px; white-space: nowrap; } }
 @media (max-aspect-ratio: 11/10) { #door .notice { margin-bottom: 58px; } }
 @media (max-width: 380px) { #door .notice .acts { flex-wrap: nowrap; gap: 10px; } #door .notice .btn { padding: 0 8px 0 28px; font-size: 16px; white-space: nowrap; } }
+/* 手機的按鈕小一號。骰子不動 */
+@media (max-width: 480px), (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  .btn, .deal .btn, .won .btn { min-height: 46px; padding: 0 19px 0 37px; font-size: 18px; border-bottom-width: 6px; } .btn::before, .deal .btn::before { left: 14px; width: 11px; height: 11px; }
+  .btn.mini, .deal .btn.mini { min-height: 40px; padding: 0 15px 0 31px; font-size: 16px; border-bottom-width: 5px; } .btn.mini::before, .deal .btn.mini::before { left: 11px; width: 10px; height: 10px; } .goods .btn.mini { padding: 0 12px; }
+  .pass { min-height: 56px; } .pass b { font-size: 22px; } .pass .tx, .pass .stub { border-bottom-width: 7px; } .pass .stub .die2 { width: 33px; height: 33px; } .pass .stub em { font-size: 32px; }
+}
+/* 手機橫放：信紙矮一點，出發按鈕才看得到 */
+@media (min-aspect-ratio: 11/10) and (max-height: 480px) { .leaflet { padding: 12px 34px 58px; } .leaflet h2 { font-size: 29px; } .leaflet .en { font-size: 20px; } .rule { --l: 31px; margin-top: 2px; font-size: 18px; } .leaflet .by .art { width: 40px; height: 40px; } .post { top: 20px; right: 40px; width: 92px; } .env { min-height: 92px; margin-top: -48px; padding: 30px 20px 10px; } }
