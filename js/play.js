@@ -240,13 +240,20 @@ const HAUL = [
 ];
 /* 八種輪完才會再出現同一種 */
 const nextHaul = () => draw('haul', HAUL);
+/* 每個號碼前面等多久、開出來說什麼 */
+const BALLS = [[800, '第一個號碼，中了。'], [700, '第二個也中了。'], [800, '第三個，你站了起來。'], [950, '第四個，你又坐下了。'], [1100, '第五個，你開始想怎麼離職。'], [2300, '六個全中。頭獎。']];
 const lottery = async () => {
   const id = pick(prizes()), p = PLACES[id], [cur, top, low] = p.lotto, h = nextHaul(), n = h.n, bill = h.low ? low : top, sum = bill * n, all = sum.toLocaleString('en-US'), layers = n < 2 ? 0 : n < 20 ? 2 : n < 100 ? 3 : n < 500 ? 4 : 5;
   /* 開獎 */
   open(`<div class="txt"><h2 lang="en">Jackpot</h2><p>樂透開獎</p><div class="balls">${'<span class="ball">0</span>'.repeat(6)}</div><p class="quip" aria-live="polite">${lines('第一個號碼，中了。')}</p><div class="acts">${btn('看獎金')}</div></div>`, 'wide jack');
   const go = $('.btn', card), balls = $$('.ball', card), q = $('.quip', card); go.disabled = true; let on = 0; const spin = setInterval(() => balls.forEach((b, i) => { if (i >= on) b.textContent = String(1 + Math.floor(Math.random() * 49)); }), 55);
-  for (const t of ['第一個號碼，中了。', '第二個也中了。', '第三個，你站了起來。', '第四個，你又坐下了。', '第五個，你開始想怎麼離職。', '第六個。頭獎。']) { await wait(on ? 430 : 800); balls[on].classList.add('set'); on++; Sound.play('ball', on); q.innerHTML = lines(t); if (!CALM.matches) balls[on - 1].animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 180 }); }
-  clearInterval(spin); Sound.play('jackpot'); Party.cannon(110); go.disabled = false; go.focus({ preventScroll: true }); await ask();
+  /* 前五個越開越慢，最後一個自己慢慢停下來：先看完那句話，再對最後一個號碼 */
+  const hop = (b, by, ms, delay = 0) => { if (!CALM.matches) b.animate([{ transform: 'none' }, { transform: by }, { transform: 'none' }], { duration: ms, delay, easing: 'ease-out' }); };
+  for (const [ms, t] of BALLS) {
+    if (on < 5) await wait(ms); else { clearInterval(spin); for (let t0 = 0, gap = 90; t0 < ms; t0 += gap, gap *= 1.16) { balls[on].textContent = String(1 + Math.floor(Math.random() * 49)); Sound.play('flick', t0 / ms * .8); await wait(gap); } }
+    balls[on].classList.add('set'); on++; Sound.play('ball', on); q.innerHTML = lines(t); hop(balls[on - 1], on < 6 ? 'scale(1.5)' : 'scale(2)', on < 6 ? 220 : 420);
+  }
+  await wait(420); $('.balls', card).classList.add('all'); balls.forEach((b, i) => hop(b, 'translateY(-34%)', 380, i * 70)); hop($('h2', card), 'scale(1.14)', 620); Sound.play('jackpot'); Party.cannon(110); go.disabled = false; go.focus({ preventScroll: true }); await ask();
   /* 獎金 */
   Sound.play('rich'); open(frame(svg(id), `${headOf(p, false)}<p class="sum">${all}</p><p class="story">${para(`${CUR[cur]}，請本人到${p.at}領。`)}</p><p class="story">${para(h.tell)}</p><div class="acts">${btn('飛過去數錢')}</div>`)); const big = $('.sum', card), room = $('.txt', card).clientWidth - 2 * parseFloat(getComputedStyle($('.txt', card)).paddingLeft); if (big.scrollWidth > room) big.style.fontSize = Math.floor(110 * room / big.scrollWidth) + 'px'; await ask();
   /* 數錢 */

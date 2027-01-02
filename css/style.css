@@ -2,10 +2,10 @@
    70 象牙與玉子（暖黃）、20 青磁（薄荷）、10 珊瑚。墨線用銅鏽，不用黑也不用深藍。
    珊瑚只給三樣東西：你（皮箱和目前的格子）、可以按的、蓋下去的章。
    欠的錢用露草（冷一點的那個），其他地方都不用。 */
-@font-face { font-family: Gothic; src: url(fonts/LeagueGothic.woff2?v=17) format('woff2'); font-display: swap; }
-@font-face { font-family: Song; src: url(fonts/NotoSerifTC-Black.woff2?v=17) format('woff2'); font-weight: 900; font-display: swap; }
-@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Regular.woff2?v=17) format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Bold.woff2?v=17) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Gothic; src: url(fonts/LeagueGothic.woff2?v=18) format('woff2'); font-display: swap; }
+@font-face { font-family: Song; src: url(fonts/NotoSerifTC-Black.woff2?v=18) format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Regular.woff2?v=18) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Hei; src: url(fonts/NotoSansTC-Bold.woff2?v=18) format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
   --ivory: #FBF4E1; --white: #FFFDF6; --butter: #FADD92; --mint: #8CC6B4; --sea: #C9E5DA; --coral: #E0655D; --rose: #F5B9AD; --peach: #F9E1D3; --stamp: #BF4A48; --ink: #24504D; --leaf: #2F7D74; --soft: #4C6B68; --owe: #41639A;
@@ -59,7 +59,7 @@ nav a[aria-current] .die2 { rotate: -10deg; } nav a[aria-current] rect { fill: v
 
 /* ───── 署名：棋盤右下角一行，家當頁下方兩行 ───── */
 .imprint { font: 400 17px/1.2 Gothic, sans-serif; letter-spacing: .06em; white-space: nowrap; }
-#board .imprint { height: var(--sign); display: grid; align-items: center; justify-content: end; }
+#board .imprint { height: var(--sign); display: flex; align-items: center; justify-content: space-between; } .imprint small { font-size: .88em; letter-spacing: .04em; color: var(--leaf); } .foot .imprint small { display: block; margin-top: 3px; }
 .by { margin-left: auto; text-align: right; } .by > span { display: block; } .by b { font: 400 20px/1 Gothic, sans-serif; letter-spacing: .05em; }
 
 /* ───── 中間的舞台 ───── */
@@ -125,7 +125,7 @@ nav a[aria-current] .die2 { rotate: -10deg; } nav a[aria-current] rect { fill: v
 
 /* ───── 你家 ───── */
 .total { background: var(--white) var(--grain); border: 8px solid var(--mint); outline: var(--line); padding: 14px clamp(14px, 2.4vw, 36px) 16px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 30px; } .side { display: grid; justify-items: end; gap: 10px; } .side .swap, .side .split { margin: 0; } .side .split { justify-content: flex-end; }
-.iou { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 10px 16px; background: var(--white) var(--grain); border: 2px dashed var(--owe); border-radius: 12px; color: var(--owe); } .iou em { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 2.5px solid var(--owe); border-radius: 50%; font: 900 22px/1 Song, serif; rotate: -8deg; } .iou p { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 16px; line-height: 1.5; } .iou b { font: 400 34px/1.1 Gothic, sans-serif; white-space: nowrap; } .iou .tip { font-size: 15px; line-height: 1.5; }
+.iou { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 10px 16px; background: var(--white) var(--grain); border: 2px dashed var(--owe); border-radius: 12px; color: var(--owe); } .iou em { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 2.5px solid var(--owe); border-radius: 50%; font: 900 22px/1 Song, serif; rotate: -8deg; } .iou p { flex: 1 1 260px; font-size: 16px; line-height: 1.5; letter-spacing: 0; } .iou b { font: 400 34px/1.1 Gothic, sans-serif; white-space: nowrap; } .iou .tip { font-size: 16px; line-height: 1.5; letter-spacing: 0; white-space: nowrap; }
 .btn.mini { min-height: 46px; padding: 0 20px 0 38px; font-size: 18px; border-bottom-width: 5px; } .btn.mini::before { left: 14px; width: 11px; height: 11px; }
 .room { position: relative; display: grid; grid-template: minmax(200px, auto) minmax(150px, auto) 30px / 196px minmax(0, 1fr) 252px; grid-template-areas: 'key wall fridge' 'key shelf fridge' 'floor floor floor'; column-gap: clamp(18px, 2.4vw, 40px); background: #E4F1E8 var(--grain); border: 8px solid var(--mint); outline: var(--line); padding: 18px clamp(14px, 2vw, 34px) 0; }
 .room h3 { display: flex; align-items: baseline; gap: 9px; font-size: 20px; } .room h3 i { font: 400 18px/1 Gothic, sans-serif; letter-spacing: .05em; } .room h3 span { margin-left: auto; font: 400 20px/1 Gothic, sans-serif; } .room .nil { font-size: 16px; line-height: 1.5; color: var(--soft); align-self: center; }
@@ -163,7 +163,7 @@ nav a[aria-current] .die2 { rotate: -10deg; } nav a[aria-current] rect { fill: v
   .book { gap: 0; border-width: 6px; } .leaf { flex: 0 0 100%; } .leaf li { aspect-ratio: 1/.86; }
 }
 @media (max-width: 1000px) { .room, .room.many { grid-template: minmax(170px, auto) auto 30px / 168px minmax(0, 1fr) 190px; grid-template-areas: 'key wall fridge' 'key shelf fridge' 'floor floor floor'; } }
-@media (max-width: 760px) { .total { border-width: 6px; grid-template-columns: 1fr; padding-bottom: 14px; } .side { justify-items: start; } .side .split { justify-content: flex-start; } .iou { flex-wrap: wrap; gap: 8px 12px; } .iou p { flex: 1 1 200px; }
+@media (max-width: 760px) { .total { border-width: 6px; grid-template-columns: 1fr; padding-bottom: 14px; } .side { justify-items: start; } .side .split { justify-content: flex-start; }
   .room { border-width: 6px; grid-template: auto auto auto 26px / 42% minmax(0, 1fr); grid-template-areas: 'wall wall' 'shelf shelf' 'key fridge' 'floor floor'; gap: 0 12px; padding: 14px 12px 0; } .floor { margin: 0 -12px; } .z-wall { min-height: 170px; } .z-wall .hold { gap: 10px 11px; justify-content: center; } .hung { --w: 62px; } .hung.s { --w: 52px; } .hung.l { --w: 74px; } .hung.xl { --w: 118px; } .z-shelf .hold { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); } .obj { width: 48px; height: 53px; margin-top: 14px; } .room.many { grid-template: auto auto auto auto 26px / minmax(0, 1fr); grid-template-areas: 'wall' 'shelf' 'fridge' 'key' 'floor'; } .many .hung { --w: 50px; padding: 4px; border-width: 4px; } .many .hung.s { --w: 44px; } .many .hung.l { --w: 58px; } .many .hung.xl { --w: 98px; } .many .z-wall .hold { gap: 8px 9px; } .many .z-key { border-radius: 60px 60px 0 0; min-height: 0; padding-bottom: 14px; } .many .z-key h3 { padding-top: 2px; } .many .z-key::after { display: none; } .many .z-key .hold { padding: 10px 0 0; } .z-key { margin-top: 18px; padding-inline: 8px; border-radius: 76px 76px 0 0; min-height: 210px; } .z-key .hold { padding: 10px 12px 0 0; gap: 7px; } .keytag { width: 54px; padding-inline: 3px; font-size: 12px; letter-spacing: -.04em; } .keytag .art { height: 32px; } .z-fridge { margin-top: 18px; padding: 13px 10px 16px; } .z-fridge h3 { margin: 0 -10px; padding: 0 12px 11px; } .z-fridge::after { left: 8px; top: 62px; width: 8px; height: 62px; } .z-shelf .hold { grid-column: 1 / -1; } .stand { grid-column: 1 / -1; justify-self: center; width: 92px; height: 92px; margin: 10px 0 -6px; } .side .split li { padding: 3px 8px 2px; gap: 5px; } .side .split { gap: 5px; } .side .split span { font-size: 13px; } .side .split b { font-size: 18px; } .z-fridge .hold { gap: 9px 8px; padding-left: 12px; } .memo { width: 50px; height: 54px; } .memo.good { width: 74px; height: 92px; } .room h3 { font-size: 18px; } .room h3 i { font-size: 16px; }
   .case { flex-wrap: wrap; gap: 6px 12px; padding: 8px 10px; } .grip { width: 58px; height: 58px; } .case .tell { flex: 1 1 200px; font-size: 16px; } .case .acts { margin: 0; gap: 8px; } .kinds { grid-template-columns: 1fr 1fr; } .kinds button { padding: 7px 11px; } .kinds b { font-size: 16px; } }
 @media (max-width: 480px) { #recall > div { grid-template-columns: 1fr; padding: 18px; gap: 12px; } #recall .pic .art { width: 130px; margin: 0 auto; } }
@@ -199,4 +199,4 @@ nav a[aria-current] .die2 { rotate: -10deg; } nav a[aria-current] rect { fill: v
 .geo { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 9px 14px 9px 11px; background: var(--sea); border-radius: 10px; font-size: 16px; line-height: 1.6; } .geo svg { width: 24px; height: 24px; margin-top: 1px; } .geo path { fill: var(--coral); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; } .geo circle { fill: var(--white); stroke: var(--ink); stroke-width: 1.6; } .geo b { font: 900 16px/1 Song, serif; margin-right: .6em; }
 @media (max-width: 480px) and (max-height: 760px) { .geo { padding: 7px 12px 7px 9px; gap: 8px; line-height: 1.5; } #purse .swap { min-height: 38px; padding-block: 2px; margin-top: 4px; } #purse .swap i { width: 26px; height: 26px; } #purse .swap { max-width: 100%; } #purse .swap > span { display: flex; flex-wrap: wrap; gap: 0 .5em; } }
 /* 長的內文：排滿一整行才換行 */
-.fact, .geo p, .story, .left, .foot p { text-wrap: wrap; line-break: strict; } .fact, .geo p { text-align: justify; }
+.fact, .geo p, .story, .left, .foot p { text-wrap: wrap; line-break: strict; } p.one, span.one, .foot p.one { text-wrap: nowrap; } 

@@ -16,24 +16,36 @@ const ended = (a, ms) => Promise.race([a.finished.catch(() => {}), wait(ms + 160
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* 長句排滿一整行才換行；數字和單位不分開，最後三個字連同後面的標點綁在一起，不會有一個字自己掉到下一行 */
+/* 長句排滿一整行才換行；數字和單位不分開，最後兩個字連同後面的標點綁在一起，不會有一個字自己掉到下一行 */
 const para = t => {
   if (t[0] === '<') return t; /* 已經排好的 */
   t = t.replace(/(\d) (?=[\u4e00-\u9fff])/g, '$1\u00a0').replace(/([\u4e00-\u9fff]) (?=[A-Z$€£¥\d-])/g, '$1\u00a0'); if (t.length < 9) return `<span class="nb">${t}</span>`;
-  const at = t.search(/(?:[\u4e00-\u9fff\w][^\u4e00-\u9fff\w]*){3}$/), k = at < 1 || t.length - at > 9 ? t.length - 3 : at;
+  const at = t.search(/(?:[\u4e00-\u9fff\w][^\u4e00-\u9fff\w]*){2}$/), k = at < 1 || t.length - at > 9 ? t.length - 2 : at;
   return `${t.slice(0, k)}<span class="nb">${t.slice(k)}</span>`;
 };
 /* 短句：一句一塊，只在句子之間換行 */
 const lines = t => t.split(/(?<=[。，！？])/).map(s => `<span class="sen">${s}</span>`).join('');
 
-/* 短的內文能一行就一行：差一點放不下時，字縮一點點，最小 16px；還是放不下才換行 */
-const snug = root => $$('.story, .fact, .tell, .left, .quip, .prize > span, .title p, .foot p:not(.by), .jack .txt > p', root).forEach(e => {
+/* 地名和國家能排一行就排一行，差一點放不下時兩個一起縮 */
+const sub = root => $$('.head .sub', root).forEach(e => {
+  const [b, c] = e.children; if (!c) return; b.style.fontSize = c.style.fontSize = ''; if (!e.clientWidth || c.offsetTop < b.offsetTop + b.offsetHeight) return;
+  const big = [b, c].map(x => parseFloat(getComputedStyle(x).fontSize));
+  for (let k = .98; k > .79; k -= .02) { [b, c].forEach((x, i) => { x.style.fontSize = (big[i] * k).toFixed(1) + 'px'; }); if (c.offsetTop < b.offsetTop + b.offsetHeight) return; }
+  b.style.fontSize = c.style.fontSize = '';
+});
+/* 幾行字 */
+const rows = e => { const r = document.createRange(); r.selectNodeContents(e); let n = 0, y = -99; for (const q of r.getClientRects()) if (q.width && q.bottom > y + 9) { n++; y = q.bottom; } return n; };
+/* 短的內文能一行就一行：差一點放不下時，字縮一點點，最小 16px。還是放不下才換行；縮一點點能少一行，也縮 */
+const snug = root => { sub(root); $$('.story, .fact, .tell, .left, .quip, .prize > span, .title p, .foot p:not(.by), .jack .txt > p', root).forEach(e => {
   if (e.matches('.sum')) return; e.style.cssText = ''; e.classList.remove('one'); const line = parseFloat(getComputedStyle(e).lineHeight) || 24; if (!e.clientHeight || e.clientHeight < line * 1.6) return;
   const box = e.getBoundingClientRect(), slip = $('.slip', e.parentElement), s = slip && slip.getBoundingClientRect(), beside = s && s.bottom > box.top + 4 ? box.right - slip.offsetLeft - slip.offsetParent.getBoundingClientRect().left + 16 : 0;
-  const fs = parseFloat(getComputedStyle(e).fontSize), r = document.createRange(), tryIn = room => { const w = r.getBoundingClientRect().width, f = Math.min(fs, Math.floor(fs * room / w * 10) / 10 - .1); if (f < 16) return false; e.style.fontSize = f + 'px'; return true; };
+  const fs = parseFloat(getComputedStyle(e).fontSize), r = document.createRange(), tryIn = room => { const w = r.getBoundingClientRect().width, f = Math.min(fs, Math.floor(fs * room / w * 20) / 20); if (f < 16) return false; e.style.fontSize = f + 'px'; if (r.getBoundingClientRect().width <= room + .5) return true; e.style.fontSize = Math.max(16, f - .1) + 'px'; return r.getBoundingClientRect().width <= room + .5; };
   e.classList.add('one'); r.selectNodeContents(e); const room = e.clientWidth - Math.max(0, beside);
   if (tryIn(room)) return; if (beside > 0) { e.style.clear = 'both'; if (tryIn(e.clientWidth) && root.scrollHeight <= root.clientHeight + 1) return; e.style.clear = ''; } if (e.matches('.prize > span') && e.parentElement.clientWidth > room) { e.style.flexBasis = '100%'; if (tryIn(e.parentElement.clientWidth)) return; } e.style.cssText = ''; e.classList.remove('one');
-});
+  /* 印章旁邊太窄，排成三行以上就搬到印章下面 */
+  if (beside > 0 && innerWidth < 700) { const n = rows(e), y = root.scrollHeight; e.style.clear = 'both'; if (n < 3 || rows(e) >= n || root.scrollHeight > Math.max(y, root.clientHeight + 1)) e.style.clear = ''; }
+  const n = rows(e); for (let f = fs - .25; f >= 16; f -= .25) { e.style.fontSize = f + 'px'; if (rows(e) < n) return; } e.style.fontSize = '';
+}); };
 
 /* 金額 */
 const toTWD = ([n, cur]) => n / RATES[cur] * RATES.TWD;

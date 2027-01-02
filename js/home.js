@@ -2,7 +2,8 @@
 const towerOf = l => l.id === 'clerk' ? 'clerkday' : l.id === 'ae' ? (l.gift.startsWith(TOWERS.aeB.zh) ? 'aeB' : 'aeA') : l.id;
 /* ── 署名 ── */
 const IMPRINT = 'PRÆG Editions — Keep the Change — © 2027';
-$('#board').insertAdjacentHTML('beforeend', `<p class="imprint" lang="en">${IMPRINT}</p>`);
+const SOON = '<small>We keep the changes coming.</small>'; /* 這個遊戲會一直改下去 */
+$('#board').insertAdjacentHTML('beforeend', `<p class="imprint" lang="en">${SOON}${IMPRINT}</p>`);
 
 const spotOf = l => l.hide ? '' : l.spot || Object.keys(SPOT).find(k => SPOT[k].includes(l.id)) || '';
 /* 帶回家和買下來的每一樣東西 */
@@ -36,7 +37,7 @@ const room = () => {
   const all = things().filter(t => !t.o.in), zone = k => all.filter(t => t.spot === k), loo = zone('floor');
   return `<div class="room ${all.length > 24 ? 'many' : ''}">${['wall', 'key', 'shelf', 'fridge'].map(k => { const a = zone(k); return `<section class="z-${k}">${label(k, a.length)}<div class="hold">${onShow(a).map(piece).join('') || `<p class="nil">${ROOMS[k][2]}</p>`}</div>${k === 'shelf' ? loo.map(t => `<button class="stand" type="button" data-k="${t.key}" aria-label="${t.name}">${svg(t.art)}</button>`).join('') : ''}</section>`; }).join('')}<div class="floor"></div></div>`;
 };
-const iou = () => S.debt > 0 ? `<div class="iou"><em>欠</em><p><b>${money(S.debt, S.cur)}</b>${hand() > 0 ? '<button class="btn mini" type="button" data-do="repay">還錢</button>' : ''}${sellable().length ? '<button class="btn mini quiet" type="button" data-do="sell">賣東西還債</button>' : ''}<span>${S.bill ? two('每繞一圈，利息加 5%。', `這次加了 ${money(S.bill, S.cur)}。`) : para('每繞一圈，利息加 5%。')}</span></p>${hand() > 0 || sellable().length ? '' : `<span class="tip">${para('現在沒有東西可以賣，先欠著也能玩。')}</span>`}</div>` : '';
+const iou = () => S.debt > 0 ? `<div class="iou"><em>欠</em><b>${money(S.debt, S.cur)}</b>${hand() > 0 ? '<button class="btn mini" type="button" data-do="repay">還錢</button>' : ''}${sellable().length ? '<button class="btn mini quiet" type="button" data-do="sell">賣東西<span>還債</span></button>' : ''}${hand() > 0 || sellable().length ? '' : '<span class="tip">先欠著也能玩。</span>'}<p>${lines(S.bill ? `每圈利息 5%，這次加了 ${money(S.bill, S.cur)}。` : '每繞一圈，利息加 5%。')}</p></div>` : '';
 const caseBar = (text = '') => {
   const n = luggage().length, out = trip();
   return `<div class="case ${n ? 'full' : ''} ${n || out ? 'stick' : ''}"><button class="grip" type="button" data-do="next" ${n ? '' : 'disabled'} aria-label="${n ? `打開行李，還有 ${n} 樣` : '行李箱空了'}">${svg('token')}${n ? `<i>${n}</i>` : ''}</button>
@@ -51,7 +52,7 @@ const house = text => {
   pocket(); const box = $('#home'), c = S.cur;
   box.innerHTML = `<div class="page"><div class="total"><div><p class="cap">你的身家，含出門時帶的 100 元</p><output class="worth"></output></div><div class="side"><button class="swap" type="button">${swapFace()}</button><ul class="split">${split(true)}${S.coins ? `<li class="loose"><span>零錢</span><b>${S.coins}<small>枚</small></b></li>` : ''}</ul></div></div>
     ${iou()}${shelfBook()}${room()}${caseBar(text)}${stowed() ? `<p class="stow">${para(`家裡擺不下，有 ${stowed()} 樣先收起來了。點下面的清單，都看得到。`)}</p>` : ''}${lists()}
-    <div class="foot"><p>${para('行情有查過，錢是假的。匯率以 2026 年底為準。')}</p><p class="imprint" lang="en">${IMPRINT}</p></div></div>`;
+    <div class="foot"><p>${para('行情有查過，錢是假的。匯率以 2026 年底為準。')}</p><p class="imprint" lang="en">${IMPRINT}${SOON}</p></div></div>`;
   const el = $('.worth', box); el.textContent = money(wealth(), c); el.classList.toggle('owe', wealth() < 0); fit(el, innerWidth > 700 ? 84 : 60); snug(box);
   $$('.hung, .memo, .obj', box).forEach((e, i) => e.style.setProperty('--r', (i * 37 % 7 - 3) + 'deg'));
 };
